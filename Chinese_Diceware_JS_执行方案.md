@@ -1,7 +1,9 @@
 # Chinese Diceware JS 执行方案
 
+> **历史状态说明（2026-12-16）**：本文件是 2026-12-15 的执行方案修订稿，保留作历史记录。用户后续已明确撤销其中第 5.7 节的 `gh-pages` 工具与发布分支方案，改为 **GitHub Actions + GitHub Pages 官方 artifact 工作流**（CI 与 Deploy 职责分离，构建一次、测试与部署复用同一产物，无 `gh-pages` 分支）。当前实现、测试、部署与验收信息以 [README.md](./README.md)、[IMPLEMENTATION_REPORT.md](./IMPLEMENTATION_REPORT.md) 和 `.github/workflows/` 为准。
+
 **技术栈：** Vite + TypeScript + Vue + Tailwind CSS  
-**部署：** `gh-pages` 工具 → GitHub Pages  
+**部署（历史方案，已被取代）：** `gh-pages` 工具 → GitHub Pages  
 **版本：** v1.1（执行方案修订稿）  
 **日期：** 2026-12-15  
 **依据：** [Chinese_Diceware_JS_技术方案与实施任务书.md](./Chinese_Diceware_JS_技术方案与实施任务书.md)（v1.0，以下简称「基线」）  

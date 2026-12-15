@@ -2,7 +2,7 @@
 
 面向中文母语者的本地随机口令生成器。它把拼音/五笔 8k 词表、应用代码与样式内嵌到单个 HTML 文件中，在浏览器内用 Web Crypto 的密码学安全随机源抽取词语、数字和符号。实际密码是 ASCII 编码字符串，不是汉字；界面中的中文词卡只是记忆提示。
 
-当前状态：本地实现与验证已完成，**尚未部署**。仓库当前没有 Git 远端，也没有实现部署脚本；部署（S5）需要先确认 Q1。详见“部署状态”一节。
+当前状态：本地实现与验证已完成；界面已按 OnePass V1 PWA 的浅色视觉规范调整，并已接入 GitHub Actions + GitHub Pages 原生部署工作流。仓库当前尚未配置 Git 远端、未推送、未实际部署；远端创建、推送与 Pages 仓库设置由维护者完成。详见“持续集成与 GitHub Pages 部署”一节。
 
 ## 功能
 
@@ -16,6 +16,8 @@
 - 生命周期控制：结果自生成起 5 分钟后自动清除；修改参数、刷新或离开页面会移除当前结果；不自动重新生成。
 - 严格 CSP 与隐私边界：不主动发起网络请求、不读写持久化存储、不注册 Service Worker、不打印秘密日志；关于区外链仅由用户主动点击打开。
 - 可访问性与响应式布局：本机 Chrome/Edge 下验证了 320×568、390×844、1280×800 三个视口，以及键盘操作、焦点可见、ARIA 状态同步、触控目标尺寸与长文本换行。
+- 产品家族视觉：采用 OnePass V1 的蓝灰主色、浅色渐变背景、卡片、按钮与提示样式规范，保留本工具自身的信息结构。
+- 自动化交付：CI 只构建一次产物，浏览器验收与 Pages 部署复用同一 artifact；不使用 `gh-pages` 分支。
 
 ## 快速开始
 
@@ -24,7 +26,7 @@
 - Node.js `^26.15.0`（已验证 `26.15.0`）。
 - pnpm `^11.24.0`（已验证 `11.24.0`）。
 - 现代浏览器。本机实测使用 Chrome `159.0.8154.58` 与 Edge `159.0.4402.55`；不承诺旧浏览器。
-- 运行端到端测试需要系统已安装 Chrome 与 Edge；Playwright 配置只使用系统浏览器频道，不下载额外浏览器。
+- 本地完整端到端测试需要系统已安装 Chrome 与 Edge；Playwright 配置只使用系统浏览器频道，不下载额外浏览器。CI 中只运行 Chrome（GitHub 托管 runner 不保证安装 Edge），由 `CI` 环境变量自动选择项目。
 - 当前验证环境为 Windows；构建与运行不依赖 Windows 专有接口，其他平台未做同等验证。
 
 ### 安装与构建
@@ -84,7 +86,8 @@ pnpm serve:dist
 - 结果默认遮蔽，密码位置显示固定占位符，不暗示真实长度；字符长度与生成时熵单独显示。
 - 点击“显示”显示实际 ASCII 密码；点击“隐藏”恢复遮蔽。点击“展开记忆提示”按原始抽取顺序显示词卡、编码、中文提示、模式标签，以及单独列出的数字与符号后缀。
 - 密码与记忆提示分别控制可见性，但**任一部分可见都等于完整秘密已暴露**。界面会同时给出琥珀色警告，提醒注意周围环境与屏幕记录。
-- 记忆提示用于记忆辅助，不是密码的另一份等价表示；实际输入的是 ASCII 编码字符串。“拼音编码”不保证等同于自然全拼或输入法结果，请以界面显示的编码为准。
+- 记忆提示用于记忆辅助，不是密码的另一份等价表示，但**中文记忆提示本身也是秘密**；实际输入的是 ASCII 编码字符串。“拼音编码”不保证等同于自然全拼或输入法结果，请以界面显示的原始拼音编码为准，不要按输入法习惯改写。
+- 反复重新生成并挑选“更好记”的结果会改变随机分布，使所选结果不再具有理论熵保证；本工具不设生成次数上限，但请知悉这一点。
 
 ### 复制、清除与 5 分钟到期
 
@@ -111,11 +114,11 @@ pnpm serve:dist
 - **界面可见即暴露**：显示密码或展开记忆提示后，秘密会出现在屏幕上，可能被周围人员、屏幕共享、录屏或浏览器扩展看到。本工具无法防止这些观察。
 - **剪贴板不可撤回**：复制后秘密进入系统剪贴板。浏览器、操作系统或第三方工具的剪贴板历史、跨设备同步、云剪贴板都可能记录它。清除应用结果、自动到期或关闭页面都不能清除已经写入系统剪贴板的内容。
 - **内存不能保证擦除**：清除只移除当前界面与控制器持有的引用；JavaScript 字符串、浏览器进程内存、交换文件、崩溃转储或截图无法保证被彻底擦除。
-- **剪贴板验证范围有限**：HTTP 本地服务下的复制通过浏览器 Clipboard API 读取并比对密码；`file://` 下只验证了复制成功/拒绝状态与提示文案，未比对系统剪贴板内容。未做操作系统级读取，也未覆盖剪贴板历史或云同步。
-- **浏览器生命周期覆盖有限**：自动化测试中 BFCache 没有实际发生，headless 环境未触发真实的 `visibilitychange` 到 `hidden`；这些路径由控制器单元测试覆盖，浏览器级行为标记为未验证。真实后台节流、移动端页面切换与浏览器进程挂起未实测。
+- **剪贴板验证范围有限**：HTTP 本地服务及授予剪贴板权限的 `file://` 无头 Chrome/Edge 测试均通过浏览器 Clipboard API 读取并比对隐藏态复制的完整密码；未做操作系统级读取，也未覆盖剪贴板历史或云同步。当前工具执行环境中的有界面 Chrome 无法读取系统剪贴板，因此该环境只验证到复制成功/失败状态与提示。
+- **浏览器生命周期覆盖有限**：自动化测试中 BFCache 没有实际发生，headless E2E 未触发真实的 `visibilitychange` 到 `hidden`；这些路径由控制器单元测试覆盖。另用独立的有界面 Chrome 与 CDP 完成一次真实标签页切换验证：切走后 `visibilityState=hidden`，密码与提示立即隐藏并恢复固定占位符；切回后保持遮蔽且不自动揭示（辅助验证，不纳入 CI）。真实后台节流、移动端页面切换与浏览器进程挂起未实测。
 - **平台与辅助技术覆盖有限**：未在 Firefox、Safari、真实移动设备或屏幕阅读器上测试；未模拟真实触屏手势。外部链接在浏览器 E2E 中未实际点击，仅由组件测试验证 4 个链接的地址、`target="_blank"` 与 `rel="noopener noreferrer"`。键盘、ARIA 与 320/390/1280 视口检查只覆盖本机 Chrome/Edge。
 - **代码审查边界**：源码静态扫描覆盖 `src/` 下的 13 个脚本/组件文件，主样式与纯类型声明由产物结构检查或类型系统覆盖；静态文本匹配不等于对所有运行路径的证明，运行时通用字面量提示仍需结合 CSP 与人工审查判断。
-- **未部署时的同源风险尚未实机检查**：当前没有部署到 GitHub Pages，也不存在线上 Origin。若将来部署到 GitHub Pages，项目路径与同一主机下的其他项目共享 Origin；Cookie、`localStorage` 与根作用域 Service Worker 按主机而不是按路径隔离。本项目自身不注册 Service Worker、不持久化秘密，但不能把路径隔离宣称为安全边界。高安全用途应优先使用经过哈希核验的离线单文件；如确需部署，应先按 Q1 确认并记录目标 Origin 上已有的 Service Worker 注册情况。
+- **GitHub Pages 同源边界**：部署后项目路径与同一主机下的其他 GitHub Pages 项目共享 Origin；Cookie、`localStorage` 与根作用域 Service Worker 按主机而不是按路径隔离。本项目自身不注册 Service Worker、不持久化秘密，但不能把路径隔离宣称为安全边界。部署后校验脚本只读记录 `navigator.serviceWorker` 的控制器与注册列表，不注销或清理其他项目的注册。高安全用途应优先使用经过哈希核验的离线单文件。
 - **未经第三方安全审计**：本项目及其第三方许可说明均未经过独立安全审计或独立法律审计；不应把本工具描述为“绝对安全”或“不可破解”。本工具不能替代对高价值资产的综合密钥管理与设备安全措施。
 
 ## 开发与测试
@@ -137,6 +140,8 @@ pnpm serve:dist
 - `pnpm serve:dist`：启动仅监听 `127.0.0.1:4173` 的本地静态服务。
 - `pnpm verify:fast`：`pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build`。
 - `pnpm verify:release`：发布门禁脚本，详见下文。
+- `node scripts/verify-built-artifact.mjs --artifact-root <dir> --expected-commit <sha>`：校验构建或下载的 artifact 中候选报告、产物哈希与指定提交绑定；CI 与 Pages 部署复用。
+- `node scripts/verify-deploy.mjs --url <url> --report <report>`：部署后核对线上 HTML 哈希、基本功能、CSP、网络请求与 Service Worker 只读状态。
 
 ### 清理前提与发布门禁
 
@@ -146,16 +151,18 @@ pnpm serve:dist
 - `pnpm test:e2e` 本身不会重建 `dist/`。若候选报告缺失、`sourceCommit` 与当前 HEAD 不一致、`dist/` 哈希不匹配或 `check:artifact` 未通过，前置校验会失败并提示先运行 `pnpm build`。候选报告允许 `sourceClean=false` 用于开发期 E2E，但发布门禁另行要求干净工作区。
 - Playwright 配置使用系统 Chrome 与 Edge，双项目串行执行（`workers: 1`、`retries: 0`），不保留 trace、截图或视频，避免取证物包含秘密。
 - `pnpm dev` 与 `vite preview` 的结果不能替代最终单文件、CSP 与离线验收；不要同时运行多个测试命令。
+- GitHub Actions 不运行本地的 `verify:release` 包装（它会重新构建候选），而是由 `CI` 的 `build` 作业只构建一次，`e2e` 与 `Deploy` 复用同一份 artifact；触发方式与权限见“持续集成与 GitHub Pages 部署”一节。
 
 ### 当前验证快照
 
-2026-12-15/16 的本地验证记录显示：
+2026-12-16 的本地验证记录显示：
 
 - `pnpm format:check` 通过；`pnpm lint` 为 0 error、12 条非阻塞 Playwright 风格 warning；`pnpm typecheck` 通过。
-- `pnpm test`：19 个测试文件、307 项通过（包含 8 项 `verify:release` 报告校验单测）。
-- `pnpm test:e2e`：82 项通过（Chrome 41 项 + Edge 41 项），约 37.5 秒，无跳过、无失败。
+- `pnpm test`：21 个测试文件、316 项通过（含新增的 artifact 绑定校验 5 项与工作流契约 4 项）。
+- `pnpm test:e2e`：本地完整运行 84 项通过（Chrome 42 项 + Edge 42 项）；CI 中只运行 Chrome 项目。
 - `pnpm check:artifact`：89 个检查项、0 个失败、1 个 warning（最终 HTML 中通用 Vue 运行时字面量；源码扫描 0 命中）。
-- 完整 `pnpm verify:release` 已在提交 `22fcde911c0ae71b36e299fe336cd21294741e2c` 上通过：19 个测试文件 307 项单测、82 项 E2E、`check:artifact` 89 项（0 失败、1 warning），最终候选报告绑定该提交且 `sourceClean=true`；该提交在文档提交后为 Vitest 补充了 `.build/clean-clone-*` 等本地目录的排除规则，测试与产物数量不变。两次全新克隆在提交 `1da5ae87bc2e8ce66a9f9d9e70506f369294b219` 上重建的 HTML、`THIRD_PARTY_NOTICES.md`、`SHA256SUMS.txt` 与 `pnpm-lock.yaml` 哈希一致。本次文档更新提交之后，必须在最终 HEAD 重跑发布门禁；最终绑定信息以被忽略的 `reports/release-candidate.json` 为准。
+- 真实有界面 Chrome 中通过原始 CDP 完成标签页切换核验：切走后页面 `hidden`、密码与提示立即隐藏并恢复占位，切回后保持遮蔽且不自动揭示；另以真实等待方式完成 5 分钟到期核验（见实现报告）。
+- 完整 `pnpm verify:release` 在最终 HEAD 上执行；发布门禁要求工作区干净，候选报告绑定当前提交且 `sourceClean=true`，随后在不重建候选的情况下运行 E2E 与 `check:artifact`。最终绑定信息、提交与产物 SHA-256 以本地被忽略的 `reports/release-candidate.json` 和最终汇报为准。
 
 更细的逐项状态、证据文件、扫描检索式与限制见 [IMPLEMENTATION_REPORT.md](IMPLEMENTATION_REPORT.md)。这些报告与证据不随源码提交；`reports/` 只保留在本地。
 
@@ -172,6 +179,9 @@ pnpm serve:dist
 
 ```text
 .
+├─ .github/workflows/
+│  ├─ ci.yml               检查、单次构建、同一 artifact 的 E2E 验收
+│  └─ deploy.yml           main 分支 CI 成功后的 Pages 部署与线上核验
 ├─ src/
 │  ├─ core/                 纯 TypeScript 配置、常量、随机、生成、词表结构校验
 │  ├─ composables/          usePassphrase 状态与生命周期控制器
@@ -185,6 +195,8 @@ pnpm serve:dist
 │  ├─ assemble.mjs          单文件组装、CSP、哈希与清单
 │  ├─ check-artifact.mjs    只读产物检查与负面扫描
 │  ├─ verify-release.mjs    干净提交上的发布门禁
+│  ├─ verify-built-artifact.mjs  校验 artifact 与提交、候选报告绑定
+│  ├─ verify-deploy.mjs     部署后 HTML 哈希、CSP、请求与 SW 只读核验
 │  ├─ serve-dist.mjs        127.0.0.1:4173 本地静态服务
 │  ├─ build-wordlists.mjs   词表校验与生成
 │  ├─ fetch-wordlists.mjs   固定 commit 词表获取
@@ -209,6 +221,7 @@ pnpm serve:dist
 ├─ LICENSE
 ├─ package.json
 ├─ pnpm-lock.yaml
+├─ .nvmrc                   CI 使用的 Node.js 版本
 ├─ vite.config.ts
 ├─ playwright.config.ts
 ├─ Chinese_Diceware_JS_执行方案.md
@@ -217,15 +230,27 @@ pnpm serve:dist
 
 `node_modules/`、`dist/`、`reports/`、`.build/`、`test-results/`、`playwright-report/` 等均在 `.gitignore` 中；提交源码时只提交源码、测试、脚本、固定词表数据、来源清单与文档。
 
-## 部署状态
+## 持续集成与 GitHub Pages 部署
 
-**未部署。** 当前仓库没有 Git 远端、没有推送，也没有 `gh-pages` 分支；`package.json` 中没有部署或线上验证脚本。`gh-pages` `6.3.0` 仅作为开发依赖存在，尚未被任何脚本使用。S5（gh-pages 部署与线上验证）未开始，仓库中不存在 `pnpm deploy` 或 `pnpm verify:deploy` 入口，也没有已确认的部署 URL。
+当前仓库没有配置 Git 远端、未推送、未实际部署；实际 Pages 地址在推送并部署后由 GitHub 生成，本文不填写占位地址。
 
-在 S5 开始前，需要用户明确确认 Q1：GitHub 仓库地址（`owner/repo`）、仓库可见性、源码分支、Pages 分支与根目录、目标站点 URL、是否已有远端与可用凭据、部署授权人，以及批准发布的 Commit 与 HTML SHA-256。未确认 Q1 前不创建远端、不推送、不部署；本文件不填写占位部署地址。
+### 首次启用
 
-如果将来部署到 GitHub Pages：
+1. 在 GitHub 创建仓库，并将本地 `main` 分支推送到 `origin`（由维护者自行执行）。
+2. 打开仓库 **Settings → Pages → Build and deployment**，将 **Source** 设为 **GitHub Actions**；不要选择分支部署，也不创建 `gh-pages` 分支。
+3. 若远程默认分支不是 `main`，需同步调整工作流中的分支条件。
+4. 仓库无需额外 PAT secret；工作流使用 GitHub 内置令牌，所需权限已在各工作流内声明。
 
-- 同一 GitHub Pages 主机下的不同项目共享 Origin，路径不能隔离 Cookie、`localStorage` 或根作用域 Service Worker；本项目不注册 Service Worker 也不能改变这一点。
-- 部署前需要检查目标 Origin 上已有的 Service Worker 注册；部署与线上验证均不得重建或修改已批准的候选产物。
+### 工作流职责
+
+- `.github/workflows/ci.yml`：在 `push` 到 `main` 与针对 `main` 的 `pull_request` 时运行。`check` 执行 Lint、格式检查、类型检查与单元/组件测试；`build` 只构建一次，校验产物与当前提交绑定后上传 `dist/` 与 `reports/release-candidate.json` 为 `release-<run_id>` artifact（保留 7 天）；`e2e` 下载同一 artifact 后运行 Playwright（CI 只运行 Chrome）。
+- `.github/workflows/deploy.yml`：在 CI 完成后触发，且必须同时满足 CI 成功、事件为 `push`、分支为 `main`。它通过 `workflow_run` 下载同一次 CI 运行的 artifact，校验候选报告绑定、封装并上传 GitHub Pages artifact，再调用官方 `actions/deploy-pages` 发布；部署完成后运行 `scripts/verify-deploy.mjs` 核对线上 HTML 哈希、基本功能、CSP、网络请求与 Service Worker 只读状态。任何验证失败都会使工作流失败，不会把发行标记为成功。
+- CI 与 Deploy 职责分离，不创建 `gh-pages` 发布分支，也不需要部署阶段重建产物。`Build Once / Test Same Artifact / Deploy Same Artifact` 由 artifact 的上传、按 ID 下载与部署前绑定校验共同保证。
+- 离线交付保持不变：`dist/chinese-diceware.html` 与 `dist/index.html` 字节级一致，Pages 根路径提供同一 HTML；复制 `dist/chinese-diceware.html` 离线打开的使用方式不受部署影响。
+
+### 同源与安全说明
+
+- GitHub Pages 上同一主机下的不同项目共享 Origin，路径不能隔离 Cookie、`localStorage` 或根作用域 Service Worker；本项目不注册 Service Worker 也不能改变这一点。
+- 部署后的核验只读取并记录 `navigator.serviceWorker` 控制器与注册信息，不注销、不修改其他项目的注册。
 - 高安全用途优先使用经过哈希核验的离线单文件；GitHub Pages 主要适合作为公开使用与下载渠道。
 - 部署不会改变本地应用“不主动联网、不持久化”的自身边界，但站点主机上其他项目的行为不由本项目控制。
