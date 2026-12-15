@@ -32,17 +32,32 @@ const {
 </script>
 
 <template>
-  <main class="min-h-screen bg-brand-50 px-4 py-8 text-slate-800 sm:px-6">
-    <div
-      class="mx-auto w-full max-w-2xl rounded-card border border-brand-100 bg-white p-4 shadow-sm sm:p-6"
-    >
-      <header class="text-center">
-        <h1 class="text-2xl font-bold tracking-tight text-brand-800 sm:text-3xl">
+  <main class="page">
+    <header class="mb-4 flex w-full items-center gap-3">
+      <div
+        aria-hidden="true"
+        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] bg-brand text-white"
+      >
+        <svg viewBox="0 0 24 24" class="h-5 w-5" fill="currentColor" aria-hidden="true">
+          <circle cx="7" cy="7" r="2" />
+          <circle cx="17" cy="7" r="2" />
+          <circle cx="12" cy="12" r="2" />
+          <circle cx="7" cy="17" r="2" />
+          <circle cx="17" cy="17" r="2" />
+        </svg>
+      </div>
+      <div class="min-w-0">
+        <h1
+          class="text-[21px] leading-tight font-semibold tracking-[0.01em] text-ink sm:text-[22px]"
+        >
           中文密码短语生成器
         </h1>
-        <p class="mt-1 text-sm text-slate-600">本地随机生成 · 不联网 · 不保存</p>
-      </header>
+        <p class="mt-1 text-[12.5px] leading-snug text-muted">本地随机生成 · 不联网 · 不保存</p>
+      </div>
+      <span class="badge badge-accent ml-auto hidden shrink-0 sm:inline-flex">单文件 · 离线</span>
+    </header>
 
+    <div class="card">
       <ConfigPanel
         :config="config"
         :entropy-bits="entropyBits"
@@ -57,48 +72,38 @@ const {
         @set-separator="setSeparator"
       />
 
-      <div class="mt-4">
-        <button
-          type="button"
-          class="min-h-11 w-full rounded-lg bg-brand-600 px-4 py-3 text-base font-semibold text-white hover:bg-brand-700"
-          @click="generate"
-        >
+      <div class="mt-5">
+        <button type="button" class="btn-primary btn-block min-h-11" @click="generate">
           {{ result ? '重新生成' : '生成密码短语' }}
         </button>
       </div>
 
       <div class="mt-3 space-y-2">
         <div role="alert" aria-live="assertive">
-          <p
-            v-if="errorMessage"
-            class="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800"
-          >
+          <p v-if="errorMessage" class="notice-danger">
             {{ errorMessage }}
           </p>
         </div>
         <div role="status" aria-live="polite">
-          <p
-            v-if="statusMessage"
-            class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700"
-          >
+          <p v-if="statusMessage" class="notice-ok">
             {{ statusMessage }}
           </p>
         </div>
       </div>
-
-      <ResultPanel
-        v-if="result"
-        :result="result"
-        :password-visible="passwordVisible"
-        :hint-visible="hintVisible"
-        :copy-in-flight="copyInFlight"
-        @toggle-password="togglePasswordVisibility"
-        @toggle-hint="toggleHintVisibility"
-        @copy="copy"
-        @clear="clear"
-      />
-
-      <InfoSection />
     </div>
+
+    <ResultPanel
+      v-if="result"
+      :result="result"
+      :password-visible="passwordVisible"
+      :hint-visible="hintVisible"
+      :copy-in-flight="copyInFlight"
+      @toggle-password="togglePasswordVisibility"
+      @toggle-hint="toggleHintVisibility"
+      @copy="copy"
+      @clear="clear"
+    />
+
+    <InfoSection />
   </main>
 </template>

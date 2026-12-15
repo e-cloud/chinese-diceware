@@ -67,18 +67,19 @@ function increaseCount(field: LimitedField): void {
 </script>
 
 <template>
-  <section aria-labelledby="config-heading" class="mt-6">
-    <h2 id="config-heading" class="text-lg font-semibold text-slate-900">生成参数</h2>
+  <section aria-labelledby="config-heading">
+    <h2 id="config-heading" class="card-title text-[17px]">生成参数</h2>
+    <p class="help">修改配置会清除当前结果，且不会自动重新生成。</p>
 
-    <div class="mt-3 space-y-3">
-      <fieldset class="rounded-xl border border-slate-200 p-3">
-        <legend class="px-1 text-sm font-medium text-slate-700">编码方式</legend>
+    <div class="mt-4 space-y-4">
+      <fieldset class="min-w-0">
+        <legend class="mb-2 px-0 text-[13.5px] font-medium text-ink">编码方式</legend>
         <div class="grid grid-cols-2 gap-2">
           <button
             v-for="mode in MODES"
             :key="mode"
             type="button"
-            class="min-h-11 rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50 aria-pressed:border-brand-600 aria-pressed:bg-brand-600 aria-pressed:text-white"
+            class="min-h-11 rounded-control border border-line bg-card px-3 text-[14px] font-medium text-ink transition-colors hover:border-line-strong hover:bg-surface aria-pressed:border-brand aria-pressed:bg-brand aria-pressed:text-white"
             :aria-pressed="config.mode === mode"
             @click="emit('setMode', mode)"
           >
@@ -87,14 +88,14 @@ function increaseCount(field: LimitedField): void {
         </div>
       </fieldset>
 
-      <fieldset class="rounded-xl border border-slate-200 p-3">
-        <legend class="px-1 text-sm font-medium text-slate-700">快捷配置</legend>
+      <fieldset class="min-w-0">
+        <legend class="mb-2 px-0 text-[13.5px] font-medium text-ink">快捷配置</legend>
         <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
           <button
             v-for="preset in PRESETS"
             :key="preset.id"
             type="button"
-            class="min-h-11 rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50 aria-pressed:border-brand-600 aria-pressed:bg-brand-600 aria-pressed:text-white"
+            class="inline-flex min-h-11 items-center justify-center rounded-full border border-line bg-card px-3 text-[13px] font-medium text-ink transition-colors hover:border-line-strong aria-pressed:border-brand/40 aria-pressed:bg-[#eaf1f8] aria-pressed:text-brand"
             :aria-pressed="activePresetId === preset.id"
             @click="emit('applyPreset', preset.id)"
           >
@@ -103,21 +104,21 @@ function increaseCount(field: LimitedField): void {
         </div>
       </fieldset>
 
-      <div class="space-y-3">
+      <div class="space-y-2.5">
         <fieldset
           v-for="stepper in COUNT_STEPPERS"
           :key="stepper.field"
-          class="rounded-xl border border-slate-200 p-3"
+          class="min-w-0 rounded-[14px] border border-line bg-surface px-3.5 pt-2 pb-3"
         >
-          <legend class="px-1 text-sm font-medium text-slate-700">{{ stepper.label }}</legend>
+          <legend class="px-1 text-[13px] font-medium text-ink">{{ stepper.label }}</legend>
           <div class="flex items-center justify-between gap-3">
-            <span class="text-xs text-slate-500">
+            <span class="text-[12.5px] text-muted">
               范围 {{ LIMITS[stepper.field].min }}–{{ LIMITS[stepper.field].max }}
             </span>
             <div class="flex items-center gap-2">
               <button
                 type="button"
-                class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-slate-300 bg-white text-lg font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-control border border-line bg-card text-[18px] leading-none font-medium text-ink transition-colors hover:border-line-strong hover:bg-surface disabled:cursor-not-allowed disabled:opacity-40"
                 :aria-label="`减少${stepper.label}数量`"
                 :disabled="config[stepper.field] <= LIMITS[stepper.field].min"
                 @click="decreaseCount(stepper.field)"
@@ -125,14 +126,14 @@ function increaseCount(field: LimitedField): void {
                 −
               </button>
               <output
-                class="min-w-10 text-center text-base font-semibold tabular-nums text-slate-900"
+                class="min-w-10 text-center text-[16px] font-semibold tabular-nums text-ink"
                 :aria-label="`${stepper.label}当前数量`"
               >
                 {{ config[stepper.field] }}
               </output>
               <button
                 type="button"
-                class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-slate-300 bg-white text-lg font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-control border border-line bg-card text-[18px] leading-none font-medium text-ink transition-colors hover:border-line-strong hover:bg-surface disabled:cursor-not-allowed disabled:opacity-40"
                 :aria-label="`增加${stepper.label}数量`"
                 :disabled="config[stepper.field] >= LIMITS[stepper.field].max"
                 @click="increaseCount(stepper.field)"
@@ -144,14 +145,14 @@ function increaseCount(field: LimitedField): void {
         </fieldset>
       </div>
 
-      <fieldset class="rounded-xl border border-slate-200 p-3">
-        <legend class="px-1 text-sm font-medium text-slate-700">词间分隔符</legend>
+      <fieldset class="min-w-0">
+        <legend class="mb-2 px-0 text-[13.5px] font-medium text-ink">词间分隔符</legend>
         <div class="grid grid-cols-3 gap-2">
           <button
             v-for="separator in SEPARATORS"
             :key="separator"
             type="button"
-            class="min-h-11 rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50 aria-pressed:border-brand-600 aria-pressed:bg-brand-600 aria-pressed:text-white"
+            class="inline-flex min-h-11 items-center justify-center rounded-full border border-line bg-card px-3 text-[13px] font-medium text-ink transition-colors hover:border-line-strong aria-pressed:border-brand/40 aria-pressed:bg-[#eaf1f8] aria-pressed:text-brand"
             :aria-pressed="config.separator === separator"
             @click="emit('setSeparator', separator)"
           >
@@ -160,23 +161,24 @@ function increaseCount(field: LimitedField): void {
         </div>
       </fieldset>
 
-      <dl class="grid gap-2 rounded-xl bg-brand-50 p-3 text-sm sm:grid-cols-2">
+      <dl
+        class="grid gap-2 rounded-[14px] border border-line bg-surface p-4 text-[13px] sm:grid-cols-2"
+      >
         <div>
-          <dt class="text-slate-600">理论随机熵</dt>
-          <dd class="font-semibold text-slate-900">{{ entropyBits.toFixed(1) }} bit</dd>
+          <dt class="text-[12.5px] text-muted">理论随机熵</dt>
+          <dd class="mt-0.5 text-[15px] font-semibold text-ink">
+            {{ entropyBits.toFixed(1) }} bit
+          </dd>
         </div>
         <div>
-          <dt class="text-slate-600">预计长度</dt>
-          <dd class="font-semibold text-slate-900">
+          <dt class="text-[12.5px] text-muted">预计长度</dt>
+          <dd class="mt-0.5 text-[15px] font-semibold text-ink">
             {{ lengthRange === null ? '暂不可用' : `${lengthRange.min}–${lengthRange.max} 字符` }}
           </dd>
         </div>
       </dl>
 
-      <p
-        v-if="isLowEntropy"
-        class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900"
-      >
+      <p v-if="isLowEntropy" class="notice-warn">
         当前配置的理论随机熵低于 75 bit，可考虑增加随机词语或数字数量。
       </p>
     </div>

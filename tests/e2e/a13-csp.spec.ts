@@ -21,6 +21,24 @@ import {
 
 const DEFAULT_CONFIG = { wordCount: 5, digitCount: 6, symbolCount: 0 }
 
+// 不同浏览器/色彩配置可能把同一 sRGB 十六进制色值取整到相差 1–2 的通道值。
+function expectRgbNear(
+  actual: string | undefined,
+  [red, green, blue]: [number, number, number],
+): void {
+  const match = /^rgb\((\d+), (\d+), (\d+)\)$/.exec(actual ?? '')
+  expect(match).not.toBeNull()
+  if (match === null) return
+  const channels: Array<[number, number]> = [
+    [Number(match[1]), red],
+    [Number(match[2]), green],
+    [Number(match[3]), blue],
+  ]
+  for (const [actualChannel, expectedChannel] of channels) {
+    expect(Math.abs(actualChannel - expectedChannel)).toBeLessThanOrEqual(2)
+  }
+}
+
 const CASES = [
   {
     name: 'file:// chinese-diceware.html',
@@ -71,30 +89,36 @@ for (const item of CASES) {
 
     // 授权样式生效：Tailwind 工具类来自被哈希的内联样式；CSP 阻止样式时这些计算值会回落。
     const styleProbe = await page.evaluate(() => {
-      const main = document.querySelector('main')
-      const generate = document.querySelector('button.bg-brand-600')
+      const main = document.querySelector('main.page')
+      const generate = document.querySelector('button.btn-primary.btn-block')
       if (main === null || generate === null) return null
       const mainStyle = getComputedStyle(main)
+      const bodyStyle = getComputedStyle(document.body)
       const buttonStyle = getComputedStyle(generate)
+      const buttonRect = generate.getBoundingClientRect()
       return {
         mainPaddingTop: mainStyle.paddingTop,
-        mainBackground: mainStyle.backgroundColor,
-        buttonMinHeight: buttonStyle.minHeight,
+        bodyBackgroundImage: bodyStyle.backgroundImage,
+        bodyColor: bodyStyle.color,
+        buttonHeight: Math.round(buttonRect.height),
         buttonBackground: buttonStyle.backgroundColor,
+        buttonColor: buttonStyle.color,
       }
     })
     expect(styleProbe).not.toBeNull()
     expect(styleProbe?.mainPaddingTop).toBe('32px')
-    expect(styleProbe?.mainBackground).not.toBe('rgba(0, 0, 0, 0)')
-    expect(styleProbe?.buttonMinHeight).toBe('44px')
-    expect(styleProbe?.buttonBackground).not.toBe('rgba(0, 0, 0, 0)')
+    expect(styleProbe?.bodyBackgroundImage).toContain('linear-gradient')
+    expectRgbNear(styleProbe?.bodyColor, [15, 23, 42])
+    expect(styleProbe?.buttonHeight).toBeGreaterThanOrEqual(44)
+    expectRgbNear(styleProbe?.buttonBackground, [51, 103, 153])
+    expectRgbNear(styleProbe?.buttonColor, [255, 255, 255])
 
     expect(await readCspViolations(page)).toEqual([])
     await expectCleanNetwork(page, diagnostics, item.allowedDocuments)
     recordObservation(
       testInfo,
       `A13-positive-${item.name}`,
-      `meta CSP 与候选报告逐字符一致；生成结果正常；计算样式显示 min-height=44px、背景/内边距已应用；零 CSP 违规、零额外请求；浏览器=${browser.version()}`,
+      `meta CSP 与候选报告逐字符一致；生成结果正常；计算样式显示 OnePass 浅青蓝渐变背景、深蓝主按钮、按钮高度≥44px；零 CSP 违规、零额外请求；浏览器=${browser.version()}`,
     )
   })
 }

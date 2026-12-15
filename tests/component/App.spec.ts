@@ -70,13 +70,9 @@ describe('App', () => {
     expect(wrapper.find('main').exists()).toBe(true)
     expect(wrapper.find('header').exists()).toBe(true)
 
-    const card = wrapper.get('main > div')
-    expect(wrapper.get('main').classes()).toEqual(
-      expect.arrayContaining(['min-h-screen', 'bg-brand-50']),
-    )
-    expect(card.classes()).toEqual(
-      expect.arrayContaining(['mx-auto', 'max-w-2xl', 'rounded-card', 'bg-white']),
-    )
+    expect(wrapper.get('main').classes()).toContain('page')
+    const card = wrapper.get('main > .card')
+    expect(card.classes()).toContain('card')
 
     expect(wrapper.findAll('h2').map((heading) => heading.text())).toEqual([
       '生成参数',
@@ -98,6 +94,7 @@ describe('App', () => {
     expect(generateButton.attributes('disabled')).toBeUndefined()
     expect(generateButton.attributes('type')).toBe('button')
     expect(generateButton.classes()).toContain('min-h-11')
+    expect(generateButton.classes()).toEqual(expect.arrayContaining(['btn-primary', 'btn-block']))
 
     expect(wrapper.findComponent(ResultPanel).exists()).toBe(false)
     expect(hasButton(wrapper, '显示')).toBe(false)
@@ -260,6 +257,11 @@ describe('App', () => {
     expect(css).toContain("@import 'tailwindcss' source(none);")
     expect(css).toContain('@source "../**/*.{vue,ts}";')
     expect(css).toContain(':focus-visible')
+    expect(css).toContain('--color-brand: #336799;')
+    expect(css).toContain('--color-page-start: #eaf7f6;')
+    expect(css).toContain('--color-page-end: #e7eefb;')
+    expect(css).toContain('--radius-card: 18px;')
+    expect(css).not.toContain('#0891b2')
     expect(css).not.toMatch(/@font-face|url\(|@import\s+url|https?:\/\//)
     expect(css).not.toMatch(/prefers-color-scheme\s*:\s*dark|color-scheme\s*:\s*dark/)
   })

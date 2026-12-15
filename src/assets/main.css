@@ -1,40 +1,199 @@
 @import 'tailwindcss' source(none);
 @source "../**/*.{vue,ts}";
 
-/* 少量设计令牌：青蓝主色、浅色背景、中文字体栈与圆角；不打包任何字体或外部资源。 */
+/* 视觉令牌对齐 OnePass V1：浅青蓝渐变背景、白色卡片、深蓝品牌色与青色强调。 */
 @theme {
   --font-sans:
-    system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', 'Hiragino Sans GB',
-    'Noto Sans CJK SC', sans-serif;
+    'SF Pro Text', -apple-system, 'Segoe UI', 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei',
+    sans-serif;
   --font-mono:
-    ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Microsoft YaHei', monospace;
-  --color-brand-50: #ecfeff;
-  --color-brand-100: #cffafe;
-  --color-brand-200: #a5f3fc;
-  --color-brand-600: #0891b2;
-  --color-brand-700: #0e7490;
-  --color-brand-800: #155e75;
-  --color-canvas: #f0f9ff;
-  --radius-card: 0.75rem;
+    'SFMono-Regular', ui-monospace, 'JetBrains Mono', 'Cascadia Mono', Consolas, monospace;
+
+  --color-page-start: #eaf7f6;
+  --color-page-end: #e7eefb;
+  --color-card: #ffffff;
+  --color-surface: #f4f7fa;
+
+  --color-brand: #336799;
+  --color-brand-strong: #285985;
+  --color-accent: #0f766e;
+
+  --color-ink: #0f172a;
+  --color-muted: #475569;
+  --color-line: #d8e2ec;
+  --color-line-strong: #b9c9da;
+
+  --color-ok: #166534;
+  --color-ok-soft: #e8f5ec;
+  --color-warn: #92400e;
+  --color-warn-soft: #fdf1e3;
+  --color-danger: #b91c1c;
+  --color-danger-soft: #fdecec;
+
+  --radius-card: 18px;
+  --radius-control: 11px;
 }
 
 @layer base {
   html {
     min-width: 320px;
-    background-color: var(--color-canvas);
-    color: #1e293b;
-    font-family: var(--font-sans);
+    background-color: #edf4fa;
     color-scheme: light;
     -webkit-text-size-adjust: 100%;
   }
 
   body {
+    @apply m-0 min-h-dvh bg-[#edf4fa] font-sans text-[15.5px] leading-[1.7] text-ink antialiased;
+    background-image: linear-gradient(
+      135deg,
+      var(--color-page-start) 0%,
+      #f0f6fb 48%,
+      var(--color-page-end) 100%
+    );
+    background-attachment: fixed;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  p {
     margin: 0;
-    background-color: var(--color-canvas);
+  }
+
+  button {
+    font: inherit;
+    color: inherit;
+  }
+
+  a {
+    color: inherit;
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-brand-600);
+    outline: 2px solid var(--color-brand);
     outline-offset: 2px;
+    border-radius: 6px;
+  }
+}
+
+@layer components {
+  .page {
+    @apply mx-auto flex min-h-dvh w-full max-w-[600px] flex-col px-4 pt-5 pb-12 sm:px-5 sm:pt-8;
+  }
+
+  .card {
+    @apply rounded-card border border-line bg-card;
+    padding: 22px;
+    box-shadow:
+      0 1px 2px rgb(15 23 42 / 0.04),
+      0 18px 40px -26px rgb(15 23 42 / 0.18);
+  }
+
+  @media (min-width: 640px) {
+    .card {
+      padding: 28px;
+    }
+  }
+
+  .card-title {
+    @apply flex items-center gap-2 text-[16.5px] font-semibold tracking-[0.01em] text-ink;
+  }
+
+  .muted {
+    @apply text-muted;
+  }
+
+  .label {
+    @apply mb-1.5 flex items-center gap-1.5 text-[13.5px] font-medium text-ink;
+  }
+
+  .help {
+    @apply mt-1.5 text-[12.5px] leading-[1.6] text-muted;
+  }
+
+  .btn-primary,
+  .btn-ghost,
+  .btn-danger {
+    @apply inline-flex h-11 items-center justify-center gap-2 rounded-control px-4 text-[15px] font-medium whitespace-nowrap transition duration-150 select-none active:translate-y-px disabled:pointer-events-none disabled:opacity-45;
+  }
+
+  .btn-primary {
+    @apply bg-brand text-white hover:bg-brand-strong;
+  }
+
+  .btn-ghost {
+    @apply border border-line bg-card text-ink hover:border-line-strong hover:bg-surface;
+  }
+
+  .btn-danger {
+    @apply bg-danger text-white hover:bg-[#991616];
+  }
+
+  .btn-block {
+    @apply h-12 w-full rounded-[12px] text-[16px] font-semibold;
+  }
+
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-full border border-line bg-card px-2 py-0.5 text-[11.5px] font-medium text-muted;
+  }
+
+  .badge-accent {
+    @apply border-accent/25 bg-[#e6f4f2] text-accent;
+  }
+
+  .badge-warn {
+    @apply border-warn/25 bg-warn-soft text-warn;
+  }
+
+  .badge-danger {
+    @apply border-danger/20 bg-danger-soft text-danger;
+  }
+
+  .notice-info,
+  .notice-danger,
+  .notice-warn,
+  .notice-ok {
+    @apply rounded-[14px] border px-4 py-3 text-[13px] leading-relaxed;
+  }
+
+  .notice-info {
+    @apply border-line bg-card text-muted;
+  }
+
+  .notice-danger {
+    @apply border-danger/20 bg-danger-soft text-danger;
+  }
+
+  .notice-warn {
+    @apply border-warn/25 bg-warn-soft text-warn;
+  }
+
+  .notice-ok {
+    @apply border-ok/20 bg-ok-soft text-ok;
+  }
+
+  .surface {
+    @apply rounded-[14px] border border-line bg-surface;
+  }
+
+  .divider {
+    @apply h-px w-full bg-line;
+  }
+
+  .row {
+    @apply flex flex-wrap items-center gap-2.5;
+  }
+
+  .row-between {
+    @apply flex flex-wrap items-center justify-between gap-2.5;
+  }
+
+  .pw-value {
+    @apply font-mono text-[19px] leading-tight tracking-[0.02em] break-all text-ink;
+  }
+
+  .link {
+    @apply text-brand underline-offset-2 hover:underline;
   }
 }
