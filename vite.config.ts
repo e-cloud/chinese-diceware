@@ -1,6 +1,6 @@
 import { fileURLToPath, URL } from 'node:url'
 
-import { defineConfig } from 'vite'
+import { configDefaults, defineConfig } from 'vitest/config'
 import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
 import { viteSingleFile } from 'vite-plugin-singlefile'
@@ -30,5 +30,16 @@ export default defineConfig({
     sourcemap: false,
     cssCodeSplit: false,
     modulePreload: false,
+  },
+  test: {
+    // 本地构建、干净克隆与报告目录不属于测试源码，避免嵌套克隆中的测试被重复收集。
+    exclude: [
+      ...configDefaults.exclude,
+      '**/.build/**',
+      '**/reports/**',
+      '**/test-results/**',
+      '**/playwright-report/**',
+      '**/coverage/**',
+    ],
   },
 })
