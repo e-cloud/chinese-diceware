@@ -17,6 +17,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "check:artifact": "node scripts/check-artifact.mjs",
     "typecheck": "vue-tsc --build",
     "test": "vitest run"
   },
