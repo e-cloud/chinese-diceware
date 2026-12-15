@@ -103,6 +103,48 @@ test('A11 HTTP 隐藏态复制、读取系统剪贴板、重复复制与清除�
   )
 })
 
+test('A11 file:// 授权上下文隐藏态复制后剪贴板内容与完整密码一致', async ({
+  browser,
+}, testInfo) => {
+  const context = await browser.newContext()
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  const page = await context.newPage()
+  const diagnostics = await attachPageDiagnostics(page)
+  await installBrowserInstrumentation(page)
+  await page.goto(HTML_FILE_URL)
+  await generatePassphrase(page)
+
+  const preCopyHtml = await page.evaluate(() => document.documentElement.outerHTML)
+  await expect(placeholderSpan(page)).toHaveText(PLACEHOLDER)
+  await expect(passwordSpan(page)).toHaveCount(0)
+  await resetInstrumentationOps(page, 'clipboard')
+  await copyButton(page).click()
+  const outcome = await waitForCopyOutcome(page)
+  expect(outcome).toBe(COPY_SUCCESS_TEXT)
+  await expect(copyButton(page)).toBeEnabled()
+  const clipboardOpsAfterCopy = (await readInstrumentation(page)).ops.clipboard
+  expect(clipboardOpsAfterCopy).toContain('writeText')
+  expect(clipboardOpsAfterCopy).not.toContain('readText')
+
+  const clipboardText = await readSystemClipboard(page)
+  const password = await revealPassword(page)
+  const clipboardEqualsPassword = clipboardText === password
+  const preCopyHtmlWithoutPassword = !preCopyHtml.includes(password)
+  const passwordIsAscii = /^[\x21-\x7E]+$/.test(password)
+  await hidePassword(page)
+  expect(clipboardEqualsPassword).toBe(true)
+  expect(preCopyHtmlWithoutPassword).toBe(true)
+  expect(passwordIsAscii).toBe(true)
+  expect(await domContainsText(page, password)).toBe(false)
+
+  await expectCleanNetwork(page, diagnostics, [HTML_FILE_URL])
+  recordObservation(
+    testInfo,
+    'A11-file-authorized',
+    `file:// 授权剪贴板上下文中隐藏态复制成功；浏览器 Clipboard API 读回的字符串与随后揭示的完整 ASCII 密码布尔相等；密码仅在复制读取之后揭示并已隐藏；浏览器=${page.context().browser()?.version() ?? 'unknown'}`,
+  )
+})
+
 for (const scenario of [
   {
     name: 'writeText 拒绝',
