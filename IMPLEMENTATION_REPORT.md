@@ -7,10 +7,10 @@
 ## 一、交付快照与结论
 
 - 代码基线阶段最近一次完整 `pnpm verify:release` 在提交 `e177d6f7fcc1407aa7a562e20e7fcb8e8d7aef22` 上通过：工作区干净、候选绑定通过、19 个测试文件 307 项单测通过、82 项 E2E 通过、`check:artifact` 89 项通过。
-- 该提交随后经 amend 成为 `1da5ae87bc2e8ce66a9f9d9e70506f369294b219`（当前 HEAD）。`git reflog` 与 `git diff e177d6f 1da5ae8` 显示，差异仅在 `scripts/verify-release.mjs`：Windows 下把 `pnpm.cmd` 从 `shell` 选项改为通过 `cmd.exe /d /s /c` 显式启动；构建产物未变，相关测试保留。
-- 当前 `reports/release-candidate.json` 仍绑定 `e177d6f7fcc1407aa7a562e20e7fcb8e8d7aef22`，`result=PASS`、`sourceClean=true`、`candidateId=e177d6f7fcc1`、HTML SHA-256 为 `23a7d660a4004d4bb206c2d197fc52396319c848c3a5ea7f917151b851f0920c`；它尚未绑定当前 HEAD，所以现在直接运行 `pnpm test:e2e` 会因 `sourceCommit` 与当前 HEAD 不一致而失败，必须先重新构建。
+- 该提交随后经 amend 成为 `1da5ae87bc2e8ce66a9f9d9e70506f369294b219`（报告定稿阶段的 HEAD）。`git reflog` 与 `git diff e177d6f 1da5ae8` 显示，差异仅在 `scripts/verify-release.mjs`：Windows 下把 `pnpm.cmd` 从 `shell` 选项改为通过 `cmd.exe /d /s /c` 显式启动；构建产物未变，相关测试保留。
+- 报告定稿时 `reports/release-candidate.json` 曾绑定 `e177d6f7fcc1407aa7a562e20e7fcb8e8d7aef22`；随后在提交 `22fcde911c0ae71b36e299fe336cd21294741e2c`（仅修改 `vite.config.ts`，让 Vitest 排除 `.build/clean-clone-*` 等本地目录）上重新运行完整 `pnpm verify:release` 已通过，退出码 0，19 个测试文件 307 项单测、82 项 E2E、`check:artifact` 89 项（0 失败、1 warning）；最终候选报告绑定 `22fcde9`、`result=PASS`、`sourceClean=true`、HTML SHA-256 仍为 `23a7d660a4004d4bb206c2d197fc52396319c848c3a5ea7f917151b851f0920c`，证据为 `.build/verify-release-final.log`。
 - 两次全新克隆复核在提交 `1da5ae87bc2e8ce66a9f9d9e70506f369294b219` 上完成，均 `result=PASS`、`sourceClean=true`，四个关键哈希与主工作区完全一致；详见第五节。
-- 本报告在最终文档提交前定稿：包含本 README/IMPLEMENTATION_REPORT 的文档提交是最后一个提交；该提交之后还需在最终 HEAD 重新生成候选并运行一次完整 `pnpm verify:release`。最终绑定信息以本地被忽略的 `reports/release-candidate.json` 为准，本报告不预填该次运行的结果。基于这一点，A15 在本报告定稿时记为 `PARTIAL`；最终门禁的实际执行结果以本地候选报告与最终运行记录为准。
+- 本报告在最终文档更新提交前定稿；本次文档更新是最后一个文件改动，提交后仍需在最终 HEAD 再运行一次完整 `pnpm verify:release` 以刷新绑定（本报告不预填该次结果，最终绑定以本地 `reports/release-candidate.json` 为准）。`22fcde9` 的最终门禁已通过，结果见第五节。
 - 未创建 Git 远端、未推送、未部署；没有 `gh-pages` 分支，也没有部署或线上验证脚本。Q1 未确认。
 
 ## 二、版本与环境
@@ -62,7 +62,8 @@
 - `af70be0`：计划外修复，为 CSP 哈希源加引号。
 - `09f95f0`：C7，Playwright Chrome/Edge 端到端测试与本地白名单静态服务。
 - `1da5ae8`：发布门禁脚本 `scripts/verify-release.mjs`、`verify:fast`/`verify:release` 入口与 8 项发布报告校验单测；这是在计划 C8 文档提交之前增加的发布收尾提交。
-- 本文档与 README 将作为最后一个文档提交；写入时其提交哈希尚不存在，因此不预填。
+- `22fcde9`：修复 Vitest 测试收集隔离，排除 `.build/`、`reports/` 等本地目录，避免 `.build/clean-clone-*` 中的测试被重复收集；最终门禁在该提交上通过。
+- 本次对 README 与 IMPLEMENTATION_REPORT 的更新作为最后一个提交；写入时其提交哈希尚不存在，因此不预填。
 
 与计划的差异：
 
@@ -104,9 +105,10 @@
 
 ### 5.4 发布门禁
 
-- `pnpm verify:release` 最近一次完整记录：`.build/verify-release.log` 显示在 `e177d6f7fcc1407aa7a562e20e7fcb8e8d7aef22` 上开始且工作区干净；`verify:fast` 通过（19 文件 307 项单测、候选构建成功）；候选绑定通过（`sourceClean=true`、HTML SHA-256 一致）；E2E 使用现有候选（不重建）通过 82 项；`check:artifact` 通过；最后再次确认 E2E 未改变候选报告与 dist 哈希。
+- 代码基线阶段完整记录：`.build/verify-release.log` 显示在 `e177d6f7fcc1407aa7a562e20e7fcb8e8d7aef22` 上开始且工作区干净；`verify:fast` 通过（19 文件 307 项单测、候选构建成功）；候选绑定通过（`sourceClean=true`、HTML SHA-256 一致）；E2E 使用现有候选（不重建）通过 82 项；`check:artifact` 通过；最后再次确认 E2E 未改变候选报告与 dist 哈希。
+- 最终门禁：在提交 `22fcde911c0ae71b36e299fe336cd21294741e2c` 上运行 `pnpm verify:release` 退出码 0；HEAD 干净，候选报告 `sourceCommit=22fcde9`、`sourceClean=true`，HTML SHA-256 为 `23a7d660a4004d4bb206c2d197fc52396319c848c3a5ea7f917151b851f0920c`、字节数 `1,086,291`；19 个测试文件 307 项单测、82 项 E2E、`check:artifact` 89 项、0 失败、1 warning。日志为 `.build/verify-release-final.log`。
 - 发布的严格前提由脚本实现：开始时 `git status --porcelain --untracked-files=all` 必须为空；`verify:fast` 后与 E2E 后再次检查；候选报告必须满足 schema、`result=PASS`、`sourceClean=true`、`sourceCommit=当前 HEAD`、`candidateId=HEAD 前 12 位`、四个文件白名单与摘要一致；`dist/chinese-diceware.html` 实际哈希必须等于报告。
-- **本报告定稿时的限制**：该完整记录绑定的是 `e177d6f`，不是当前 HEAD `1da5ae8`；在包含本文档的最终提交上尚未重新运行该门禁，最终结果以本地候选报告与最终运行记录为准。
+- **时点说明**：`e177d6f` 与 `1da5ae8` 的记录用于说明代码基线阶段；最终代码提交 `22fcde9` 的门禁通过记录见上。本次文档更新提交之后还会在最终 HEAD 再运行一次门禁；该次结果不写入本报告，以本地候选报告与运行日志为准。
 
 ### 5.5 两次全新克隆复核
 
@@ -117,7 +119,7 @@
 
 ### 5.6 未执行的命令
 
-- 本报告编写期间未运行 `pnpm test`、`pnpm test:e2e`、`pnpm build`、`pnpm verify:*`、安装或部署命令；只做了只读文件和 Git 检查、Prettier 只读检查，以及 Node `zlib`/SHA-256 只读复核。
+- 文档编写子代理在撰写本报告时未运行 `pnpm test`、`pnpm test:e2e`、`pnpm build`、`pnpm verify:*`、安装或部署命令，只做了只读文件和 Git 检查、Prettier 只读检查，以及 Node `zlib`/SHA-256 只读复核；主代理随后执行了 `22fcde9` 的完整发布门禁（见 5.4）。
 
 ## 六、A01–A15 逐项状态
 
@@ -135,7 +137,7 @@
 - **A12 离线及隐私：PASS。** E2E 在断网 `file://` 下打开两个入口并生成拼音/五笔结果；请求仅主文档；本地/会话存储、Cookie、IndexedDB、Cache 为空或未创建；Service Worker 访问被拒绝（`SecurityError`）；`navigator.onLine=false`；预设与步进器清空结果且不写入存储。独立 HTTP 服务测试覆盖白名单、路径穿越与端口占用。证据为 `tests/e2e/a12-offline.spec.ts`、`serve-dist.spec.ts` 与产物检查。
 - **A13 安全构建：PASS。** `pnpm check:artifact` 89 项通过、0 失败、1 warning；13 条源码负面规则与 9 条最终 HTML 调试标识规则全部 0 命中；生产产物无测试 RNG 注入、调试入口、HMR 客户端、source map 或本机路径；CSP 正向在 `file://`/HTTP 均执行，未授权内联 script、`eval`、`new Function`、静态事件/style 属性、`javascript:` URL 与外部 fetch/脚本/图片/iframe 均被阻止；最终 HTML 中仅存在 Vue 运行时通用字面量提示（`info-html-sink: 7`、`info-style-mutation: 7`），不构成失败。静态外链解析局限与未点击验证见第八节。
 - **A14 可用性：PASS（限已测试环境）。** 本机真实 Chrome/Edge 在 320×568、390×844、1280×800 下完成布局、触控目标尺寸、长密码/长提示换行与占位符固定尺寸检查；键盘 Tab 顺序、Enter/Space、焦点可见、Esc、无焦点陷阱、ARIA 状态同步均通过。未验证项（真实触屏手势、Firefox/Safari、真实移动设备、屏幕阅读器、外部链接实际点击）只作为限制记录，不扩大为本项通过范围。
-- **A15 交付与可复现：PARTIAL（本报告定稿时）。** 已有证据：完整 `verify:release` 在 `e177d6f` 通过；两次 clean clone 在 `1da5ae8` 重建 PASS 且四个哈希一致；候选报告的 HTML 哈希与当前 `dist/` 一致；清单/报告/许可/来源已交叉核对。本报告定稿时未执行：当前 HEAD `1da5ae8` 的候选报告仍绑定旧提交 `e177d6f`，且包含本文档的最终 HEAD 尚未重新生成候选并运行完整门禁；最终绑定以本地被忽略的 `reports/release-candidate.json` 为准。本报告不把该下一步预先写成 PASS。
+- **A15 交付与可复现：PASS（截至 `22fcde9` 最终门禁；文档提交后的复跑另见说明）。** 已有证据：完整 `verify:release` 在 `e177d6f` 通过；最终 `verify:release` 在 `22fcde9` 通过（HEAD 干净、候选绑定、19 文件 307 项单测、82 项 E2E、`check:artifact` 89 项/0 失败/1 warning，日志 `.build/verify-release-final.log`）；两次 clean clone 在 `1da5ae8` 重建 PASS 且四个哈希一致；候选报告的 HTML 哈希与 `dist/` 一致；清单/报告/许可/来源已交叉核对。本次文档更新提交后将在最终 HEAD 再复跑一次门禁，其绑定以本地 `reports/release-candidate.json` 为准；本报告不预填该次结果。
 
 ## 七、负面断言、静态扫描范围、检索式与命中数
 
@@ -233,7 +235,7 @@
 - **提交规划合并/增补**：S2 的 C3/C4 合并为 `7f0716a`；S4 额外增加 CSP 哈希引号修复 `af70be0` 与发布门禁 `1da5ae8`；文档作为最后一个提交。计划 C8 的 `THIRD_PARTY_NOTICES.md` 实际在 C5（`6db88b2`）已写入，文档提交只新增 README 与实现报告。
 - **`verify:release` 额外包装**：计划定义是 `verify:fast && test:e2e`；实现为首个干净树检查、候选绑定、E2E 不重建、候选不可变检查与最终 `check:artifact` 的严格包装，并增加了 8 项报告校验单测；这是有意的加固，但构成了计划偏离。
 - **静态外链扫描局限**：`check-artifact` 的 `external-links:about-only` 通过，但 `externalLinks` 为空，原因是客户端渲染锚点在脚本字符串中；实际链接验证依赖组件测试，浏览器未点击验证。
-- **最终文档提交后的门禁复跑**：尚未执行；最终绑定信息不会写入本报告，而写入本地被忽略的 `reports/release-candidate.json`。
+- **最终文档提交后的门禁复跑**：本次文档更新提交之后仍需在最终 HEAD 复跑一次门禁以刷新绑定；`22fcde9` 的最终门禁已通过（见 5.4）。最终绑定信息不会写入本报告，而写入本地被忽略的 `reports/release-candidate.json`。
 - **未提供的部署 URL**：Q1 未确认，本文档不写占位地址，也不把 S5 写成已开始或已完成。
 
 ## 十一、最终门禁与复现说明

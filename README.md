@@ -101,7 +101,7 @@ pnpm serve:dist
 
 - 随机源：生产代码只读取 `globalThis.crypto` 的 `getRandomValues`。词条索引与数字/符号均使用拒绝采样；16 位随机缓冲在 `finally` 中清零。随机源缺失、抛错或拒绝耗尽时失败关闭，不降级到不安全随机源，不返回旧结果。
 - 无应用主动网络：源码中没有 `fetch`、`XMLHttpRequest`、`WebSocket`、`EventSource`、`sendBeacon`，没有外部脚本、样式、字体、图片、iframe 或远程模块；CSP 设置 `default-src 'none'`、`connect-src 'none'`，仅允许哈希白名单中的内联脚本与样式。关于区的外链只在用户主动点击时打开新窗口，生成流程不会自动导航或携带秘密。
-- 无持久化：不读写 `localStorage`、`sessionStorage`、`indexedDB`、Cookie 或 Cache，不注册 Service Worker。浏览器端测试确认 `file://` 下只出现主文档请求、存储为空或未创建、`navigator.onLine` 为 `false`，Service Worker 访问被拒绝；在 HTTP 本地服务下也没有应用主动发起的额外请求。
+- 无持久化：不读写 `localStorage`、`sessionStorage`、`indexedDB`、Cookie 或 Cache，不注册 Service Worker。浏览器端测试确认在显式断网的 `file://` 测试上下文中，只出现主文档请求、存储为空或未创建、`navigator.onLine` 为 `false`，Service Worker 访问被拒绝；在 HTTP 本地服务下也没有应用主动发起的额外请求。
 - 无秘密日志：生成流程不把密码、词卡或后缀写入控制台、URL、`data-*`、`title`、隐藏输入框或持久化存储。
 - 隐藏态不渲染明文：组件测试确认默认遮蔽时，密码、词卡、编码、后缀与提示文本都不存在于 DOM 与属性中；显示或展开后才渲染对应秘密。
 - 许可随产物保留：Vue 与 Tailwind CSS 的版权及 MIT 许可文本随单文件 HTML 分发，并汇总到根目录与 `dist/` 中的 `THIRD_PARTY_NOTICES.md`。
@@ -155,7 +155,7 @@ pnpm serve:dist
 - `pnpm test`：19 个测试文件、307 项通过（包含 8 项 `verify:release` 报告校验单测）。
 - `pnpm test:e2e`：82 项通过（Chrome 41 项 + Edge 41 项），约 37.5 秒，无跳过、无失败。
 - `pnpm check:artifact`：89 个检查项、0 个失败、1 个 warning（最终 HTML 中通用 Vue 运行时字面量；源码扫描 0 命中）。
-- 完整 `pnpm verify:release` 已在提交 `e177d6f7fcc1407aa7a562e20e7fcb8e8d7aef22` 上通过；两次全新克隆在提交 `1da5ae87bc2e8ce66a9f9d9e70506f369294b219` 上重建的 HTML、`THIRD_PARTY_NOTICES.md`、`SHA256SUMS.txt` 与 `pnpm-lock.yaml` 哈希一致。包含本文档的最终提交之后，必须在最终 HEAD 重跑发布门禁；最终绑定信息以被忽略的 `reports/release-candidate.json` 为准。
+- 完整 `pnpm verify:release` 已在提交 `22fcde911c0ae71b36e299fe336cd21294741e2c` 上通过：19 个测试文件 307 项单测、82 项 E2E、`check:artifact` 89 项（0 失败、1 warning），最终候选报告绑定该提交且 `sourceClean=true`；该提交在文档提交后为 Vitest 补充了 `.build/clean-clone-*` 等本地目录的排除规则，测试与产物数量不变。两次全新克隆在提交 `1da5ae87bc2e8ce66a9f9d9e70506f369294b219` 上重建的 HTML、`THIRD_PARTY_NOTICES.md`、`SHA256SUMS.txt` 与 `pnpm-lock.yaml` 哈希一致。本次文档更新提交之后，必须在最终 HEAD 重跑发布门禁；最终绑定信息以被忽略的 `reports/release-candidate.json` 为准。
 
 更细的逐项状态、证据文件、扫描检索式与限制见 [IMPLEMENTATION_REPORT.md](IMPLEMENTATION_REPORT.md)。这些报告与证据不随源码提交；`reports/` 只保留在本地。
 
