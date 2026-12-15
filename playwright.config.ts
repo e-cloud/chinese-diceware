@@ -2,7 +2,27 @@ import process from 'node:process'
 import { defineConfig } from '@playwright/test'
 
 // 只使用系统已安装的 Chrome / Edge（channel），不下载额外浏览器。
-// 双项目串行执行；不保留 trace/截图/视频，避免取证物含秘密。
+// 本地双浏览器串行执行；CI 仅在 Chrome 上执行，避免要求 Linux runner 安装 Edge。
+// 不保留 trace/截图/视频，避免取证物含秘密。
+const projects = [
+  {
+    name: 'chrome',
+    use: {
+      channel: 'chrome',
+    },
+  },
+  ...(process.env.CI
+    ? []
+    : [
+        {
+          name: 'msedge',
+          use: {
+            channel: 'msedge',
+          },
+        },
+      ]),
+]
+
 export default defineConfig({
   testDir: './tests/e2e',
   timeout: 30_000,
@@ -29,18 +49,5 @@ export default defineConfig({
     reuseExistingServer: false,
     timeout: 20_000,
   },
-  projects: [
-    {
-      name: 'chrome',
-      use: {
-        channel: 'chrome',
-      },
-    },
-    {
-      name: 'msedge',
-      use: {
-        channel: 'msedge',
-      },
-    },
-  ],
+  projects,
 })

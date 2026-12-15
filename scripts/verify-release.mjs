@@ -12,7 +12,7 @@ const REPORT_PATH = resolve(PROJECT_ROOT, 'reports', 'release-candidate.json')
 const HTML_PATH = resolve(PROJECT_ROOT, 'dist', 'chinese-diceware.html')
 const COMMIT_PATTERN = /^[0-9a-f]{40}$/
 const SHA256_PATTERN = /^[0-9a-f]{64}$/
-const CANDIDATE_FILES = [
+export const CANDIDATE_FILES = [
   'chinese-diceware.html',
   'index.html',
   'THIRD_PARTY_NOTICES.md',
