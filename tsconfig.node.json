@@ -1,0 +1,13 @@
+// Node 侧工具配置（Vite/Vitest/Playwright/ESLint）的 TypeScript 配置
+{
+  "extends": "@tsconfig/node26/tsconfig.json",
+  "include": ["vite.config.*", "vitest.config.*", "playwright.config.*", "eslint.config.*"],
+  "compilerOptions": {
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "types": ["node"],
+    "noEmit": true,
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo"
+  }
+}

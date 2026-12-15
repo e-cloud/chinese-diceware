@@ -1,0 +1,11 @@
+{
+  // 继承应用与 Node 侧设置；测试文件统一放在 tests/ 下
+  "extends": ["./tsconfig.app.json", "./tsconfig.node.json"],
+  "include": ["tests/**/*", "src/env.d.ts"],
+  "exclude": [],
+  "compilerOptions": {
+    // Vitest 运行在 Node 中，组件测试在 jsdom 环境（文件内以注释声明）
+    "types": ["node", "vitest/jsdom"],
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.vitest.tsbuildinfo"
+  }
+}

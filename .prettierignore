@@ -1,0 +1,24 @@
+# 规划文档不参与格式化
+Chinese_Diceware_JS_技术方案与实施任务书.md
+Chinese_Diceware_JS_执行方案.md
+
+# 上游原文与生成数据不参与格式化
+data/upstream/
+data/generated/
+data/licenses/
+
+# 锁文件不参与格式化
+pnpm-lock.yaml
+
+# 构建与验证产物不参与格式化
+.build/
+dist/
+reports/
+coverage/
+test-results/
+playwright-report/
+blob-report/
+
+# 依赖与脚手架临时目录
+node_modules/
+.scaffold-tmp/

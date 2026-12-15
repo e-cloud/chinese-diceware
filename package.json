@@ -1,0 +1,53 @@
+{
+  "name": "chinese-diceware",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.24.0",
+  "engines": {
+    "node": "^26.15.0",
+    "pnpm": "^11.24.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "node scripts/build-candidate.mjs",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "vue-tsc --build",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "vue": "3.5.47"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.0",
+    "@tailwindcss/vite": "4.3.5",
+    "@tsconfig/node26": "26.0.2",
+    "@types/jsdom": "30.0.0",
+    "@types/node": "26.6.12",
+    "@vitejs/plugin-vue": "6.1.1",
+    "@vitest/eslint-plugin": "1.6.28",
+    "@vue/eslint-config-typescript": "14.9.0",
+    "@vue/test-utils": "2.6.0",
+    "@vue/tsconfig": "0.9.1",
+    "eslint": "10.17.0",
+    "eslint-config-prettier": "10.2.0",
+    "eslint-plugin-playwright": "2.12.3",
+    "eslint-plugin-vue": "10.13.0",
+    "gh-pages": "6.3.0",
+    "globals": "17.15.0",
+    "jiti": "2.7.0",
+    "jsdom": "31.3.0",
+    "parse5": "8.1.1",
+    "prettier": "3.10.3",
+    "tailwindcss": "4.3.5",
+    "typescript": "6.0.3",
+    "vite": "8.4.3",
+    "vite-plugin-singlefile": "2.3.4",
+    "vitest": "5.1.2",
+    "vue-eslint-parser": "10.5.1",
+    "vue-tsc": "3.4.1"
+  }
+}
