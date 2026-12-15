@@ -18,8 +18,10 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check:artifact": "node scripts/check-artifact.mjs",
+    "serve:dist": "node scripts/serve-dist.mjs",
     "typecheck": "vue-tsc --build",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "vue": "3.5.47"
