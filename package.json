@@ -21,7 +21,9 @@
     "serve:dist": "node scripts/serve-dist.mjs",
     "typecheck": "vue-tsc --build",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "verify:fast": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build",
+    "verify:release": "node scripts/verify-release.mjs"
   },
   "dependencies": {
     "vue": "3.5.47"
