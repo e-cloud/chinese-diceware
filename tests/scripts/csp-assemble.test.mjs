@@ -59,8 +59,8 @@ function violationCodes(violations) {
 
 describe('CSP 哈希与固定策略', () => {
   it('按 SHA-256 base64 计算已知文本哈希', () => {
-    expect(hashInlineText('abc')).toBe('sha256-ungWv48Bz+pBQUDeXa4iI7ADYaOWF3qctBD/YfIAFa0=')
-    expect(hashInlineText('')).toBe('sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=')
+    expect(hashInlineText('abc')).toBe("'sha256-ungWv48Bz+pBQUDeXa4iI7ADYaOWF3qctBD/YfIAFa0='")
+    expect(hashInlineText('')).toBe("'sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU='")
   })
 
   it('按出现顺序计算并去重', () => {
@@ -107,6 +107,18 @@ describe('CSP 哈希与固定策略', () => {
     expect(validated.ok).toBe(true)
     expect(validated.scriptHashes).toEqual([scriptHash])
     expect(validated.styleHashes).toEqual([styleHash])
+  })
+
+  it('CSP hash-source 必须带单引号，裸哈希必须被拒绝', () => {
+    const scriptHash = hashInlineText('x')
+    const styleHash = hashInlineText('y')
+    const content = buildCspContent({ scriptHashes: [scriptHash], styleHashes: [styleHash] })
+    expect(content).toContain(`script-src ${scriptHash}`)
+    expect(content).toContain(`style-src ${styleHash}`)
+    const bare = content.replace(scriptHash, scriptHash.slice(1, -1))
+    const validated = validateCspContent(bare)
+    expect(validated.ok).toBe(false)
+    expect(violationCodes(validated.violations)).toContain('csp-source-token')
   })
 
   it('校验器拒绝缺失指令、未知指令与放宽关键字', () => {

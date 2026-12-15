@@ -55,7 +55,8 @@ const FORBIDDEN_CSP_TOKENS = new Set([
   '*',
 ])
 
-const CSP_HASH_PATTERN = /^sha256-[A-Za-z0-9+/]{43}=$/
+// CSP 规范要求 hash-source 必须整体包在单引号内，否则浏览器会把裸 sha256-… 当作无效来源忽略。
+const CSP_HASH_PATTERN = /^'sha256-[A-Za-z0-9+/]{43}='$/
 const JAVASCRIPT_MIME_TYPES = new Set([
   'text/javascript',
   'application/javascript',
@@ -291,11 +292,11 @@ function countTagBoundaries(html) {
 }
 
 /**
- * 计算内联文本的 SHA-256 base64 哈希，返回 CSP 源表达式 `sha256-…`。
+ * 计算内联文本的 SHA-256 base64 哈希，返回带单引号的 CSP hash-source `'sha256-…'`。
  */
 export function hashInlineText(text) {
   if (typeof text !== 'string') fail('invalid-text', 'CSP 哈希输入必须是字符串')
-  return `sha256-${createHash('sha256').update(text, 'utf8').digest('base64')}`
+  return `'sha256-${createHash('sha256').update(text, 'utf8').digest('base64')}'`
 }
 
 /**
@@ -347,7 +348,7 @@ export function buildCspContent({ scriptHashes, styleHashes }) {
 
 /**
  * 解析并校验 CSP 内容。返回违规列表、解析出的指令与哈希；不抛异常。
- * 要求：指令集合与顺序固定、取值固定、哈希为 sha256-…、不含任何放宽关键字。
+ * 要求：指令集合与顺序固定、取值固定、哈希为带单引号的 'sha256-…'、不含任何放宽关键字。
  */
 export function validateCspContent(content) {
   const violations = []
