@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "repository": {
+    "url": "https://github.com/cfbao/chinese-diceware",
+    "commit": "5a37230adedf91453d8f255e7826415b034b8562",
+    "commitDate": "2017-07-04T18:40:16Z"
+  },
+  "licenses": {
+    "wordlists": {
+      "identifier": "CC-BY-4.0",
+      "name": "Creative Commons Attribution 4.0 International",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "upstreamCode": {
+      "identifier": "GPL-3.0",
+      "name": "GNU General Public License v3.0",
+      "url": "https://www.gnu.org/licenses/gpl-3.0.html"
+    }
+  },
+  "knownEntries": [
+    {
+      "mode": "pinyin",
+      "line": 93,
+      "code": "aqiu",
+      "hint": "阿Ｑ",
+      "note": "提示含全角大写字母 Q（U+FF31）；按上游原样保留，不替换为 ASCII Q"
+    }
+  ],
+  "files": [
+    {
+      "id": "pinyin8k",
+      "kind": "wordlist",
+      "mode": "pinyin",
+      "path": "data/upstream/pinyin8k.wordlist",
+      "sourceUrl": "https://raw.githubusercontent.com/cfbao/chinese-diceware/5a37230adedf91453d8f255e7826415b034b8562/pinyin8k.wordlist",
+      "sourceCommit": "5a37230adedf91453d8f255e7826415b034b8562",
+      "bytes": 111071,
+      "sha256": "0afdec57d3b3cf344cd119e6fa56be701a022d6acafc3607eae5d1e8b6174978",
+      "license": "CC-BY-4.0",
+      "expectations": {
+        "entries": 8192,
+        "minCodeLength": 3,
+        "maxCodeLength": 6,
+        "codeLengthDistribution": {
+          "3": 13,
+          "4": 577,
+          "5": 2553,
+          "6": 5049
+        },
+        "averageCodeLength": 5.5427
+      }
+    },
+    {
+      "id": "wubi8k",
+      "kind": "wordlist",
+      "mode": "wubi",
+      "path": "data/upstream/wubi8k.wordlist",
+      "sourceUrl": "https://raw.githubusercontent.com/cfbao/chinese-diceware/5a37230adedf91453d8f255e7826415b034b8562/wubi8k.wordlist",
+      "sourceCommit": "5a37230adedf91453d8f255e7826415b034b8562",
+      "bytes": 98304,
+      "sha256": "32680dc7ea16e48e67c3e8f152c7cb2ddaf705b2b2630f3eea0ec863841533c6",
+      "license": "CC-BY-4.0",
+      "expectations": {
+        "entries": 8192,
+        "minCodeLength": 4,
+        "maxCodeLength": 4,
+        "codeLengthDistribution": {
+          "4": 8192
+        },
+        "averageCodeLength": 4
+      }
+    },
+    {
+      "id": "upstreamReadme",
+      "kind": "upstream-readme",
+      "path": "data/upstream/README.upstream.md",
+      "sourceUrl": "https://raw.githubusercontent.com/cfbao/chinese-diceware/5a37230adedf91453d8f255e7826415b034b8562/README.md",
+      "sourceCommit": "5a37230adedf91453d8f255e7826415b034b8562",
+      "bytes": 3550,
+      "sha256": "5bd8f93315f9c42e40ca634ca9c7aa50143a6755f059415e707c70db8cbd6871"
+    },
+    {
+      "id": "upstreamLicense",
+      "kind": "upstream-license",
+      "path": "data/upstream/LICENSE.upstream",
+      "sourceUrl": "https://raw.githubusercontent.com/cfbao/chinese-diceware/5a37230adedf91453d8f255e7826415b034b8562/LICENSE",
+      "sourceCommit": "5a37230adedf91453d8f255e7826415b034b8562",
+      "bytes": 35141,
+      "sha256": "589ed823e9a84c56feb95ac58e7cf384626b9cbf4fda2a907bc36e103de1bad2"
+    },
+    {
+      "id": "ccBy4Legalcode",
+      "kind": "license-text",
+      "path": "data/licenses/CC-BY-4.0.txt",
+      "sourceUrl": "https://creativecommons.org/licenses/by/4.0/legalcode.txt",
+      "bytes": 18657,
+      "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411",
+      "license": "CC-BY-4.0"
+    }
+  ]
+}

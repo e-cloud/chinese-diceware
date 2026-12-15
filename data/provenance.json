@@ -1,0 +1,93 @@
+{
+  "formatVersion": 1,
+  "upstream": {
+    "repository": "https://github.com/cfbao/chinese-diceware",
+    "commit": "5a37230adedf91453d8f255e7826415b034b8562",
+    "commitDate": "2017-07-04T18:40:16Z"
+  },
+  "expectedSha256": {
+    "path": "data/expected-sha256.json",
+    "bytes": 3435,
+    "sha256": "87f6f4f5e9cd77c14781cadd5d422fd004b04285593245ecb7a229a0b005441c"
+  },
+  "files": [
+    {
+      "id": "pinyin8k",
+      "kind": "wordlist",
+      "mode": "pinyin",
+      "path": "data/upstream/pinyin8k.wordlist",
+      "sourceUrl": "https://raw.githubusercontent.com/cfbao/chinese-diceware/5a37230adedf91453d8f255e7826415b034b8562/pinyin8k.wordlist",
+      "sourceCommit": "5a37230adedf91453d8f255e7826415b034b8562",
+      "bytes": 111071,
+      "sha256": "0afdec57d3b3cf344cd119e6fa56be701a022d6acafc3607eae5d1e8b6174978",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "id": "wubi8k",
+      "kind": "wordlist",
+      "mode": "wubi",
+      "path": "data/upstream/wubi8k.wordlist",
+      "sourceUrl": "https://raw.githubusercontent.com/cfbao/chinese-diceware/5a37230adedf91453d8f255e7826415b034b8562/wubi8k.wordlist",
+      "sourceCommit": "5a37230adedf91453d8f255e7826415b034b8562",
+      "bytes": 98304,
+      "sha256": "32680dc7ea16e48e67c3e8f152c7cb2ddaf705b2b2630f3eea0ec863841533c6",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "id": "upstreamReadme",
+      "kind": "upstream-readme",
+      "path": "data/upstream/README.upstream.md",
+      "sourceUrl": "https://raw.githubusercontent.com/cfbao/chinese-diceware/5a37230adedf91453d8f255e7826415b034b8562/README.md",
+      "sourceCommit": "5a37230adedf91453d8f255e7826415b034b8562",
+      "bytes": 3550,
+      "sha256": "5bd8f93315f9c42e40ca634ca9c7aa50143a6755f059415e707c70db8cbd6871"
+    },
+    {
+      "id": "upstreamLicense",
+      "kind": "upstream-license",
+      "path": "data/upstream/LICENSE.upstream",
+      "sourceUrl": "https://raw.githubusercontent.com/cfbao/chinese-diceware/5a37230adedf91453d8f255e7826415b034b8562/LICENSE",
+      "sourceCommit": "5a37230adedf91453d8f255e7826415b034b8562",
+      "bytes": 35141,
+      "sha256": "589ed823e9a84c56feb95ac58e7cf384626b9cbf4fda2a907bc36e103de1bad2"
+    },
+    {
+      "id": "ccBy4Legalcode",
+      "kind": "license-text",
+      "path": "data/licenses/CC-BY-4.0.txt",
+      "sourceUrl": "https://creativecommons.org/licenses/by/4.0/legalcode.txt",
+      "bytes": 18657,
+      "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411",
+      "license": "CC-BY-4.0"
+    }
+  ],
+  "licenses": {
+    "wordlists": {
+      "identifier": "CC-BY-4.0",
+      "name": "Creative Commons Attribution 4.0 International",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "upstreamCode": {
+      "identifier": "GPL-3.0",
+      "name": "GNU General Public License v3.0",
+      "url": "https://www.gnu.org/licenses/gpl-3.0.html"
+    }
+  },
+  "conversion": {
+    "description": "将两份 8k 词表的原始两列 TAB 行（编码<TAB>提示）按原始行序转换为 [code, hint] 数组；不排序、不重排、不去重、不改写编码或提示。",
+    "inputFormat": "UTF-8（无 BOM），LF 换行，每行两列：编码<TAB>提示，共 8192 行且末尾恰好一个 LF",
+    "outputPath": "data/generated/wordlists.json",
+    "entryShape": "[code, hint]",
+    "ordering": "original-file-order",
+    "mutations": "none"
+  },
+  "knownEntries": [
+    {
+      "mode": "pinyin",
+      "line": 93,
+      "code": "aqiu",
+      "hint": "阿Ｑ",
+      "note": "提示含全角大写字母 Q（U+FF31）；按上游原样保留，不替换为 ASCII Q"
+    }
+  ]
+}

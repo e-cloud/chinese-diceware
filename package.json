@@ -11,6 +11,9 @@
   "scripts": {
     "dev": "vite",
     "build": "node scripts/build-candidate.mjs",
+    "data:fetch": "node scripts/fetch-wordlists.mjs",
+    "data:build": "node scripts/build-wordlists.mjs --write",
+    "data:check": "node scripts/build-wordlists.mjs --check",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
