@@ -1,2 +1,40 @@
 @import 'tailwindcss' source(none);
 @source "../**/*.{vue,ts}";
+
+/* 少量设计令牌：青蓝主色、浅色背景、中文字体栈与圆角；不打包任何字体或外部资源。 */
+@theme {
+  --font-sans:
+    system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', 'Hiragino Sans GB',
+    'Noto Sans CJK SC', sans-serif;
+  --font-mono:
+    ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Microsoft YaHei', monospace;
+  --color-brand-50: #ecfeff;
+  --color-brand-100: #cffafe;
+  --color-brand-200: #a5f3fc;
+  --color-brand-600: #0891b2;
+  --color-brand-700: #0e7490;
+  --color-brand-800: #155e75;
+  --color-canvas: #f0f9ff;
+  --radius-card: 0.75rem;
+}
+
+@layer base {
+  html {
+    min-width: 320px;
+    background-color: var(--color-canvas);
+    color: #1e293b;
+    font-family: var(--font-sans);
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-canvas);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand-600);
+    outline-offset: 2px;
+  }
+}
