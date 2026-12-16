@@ -11,14 +11,58 @@ import { FORBIDDEN_UI_SOURCE_RULES, OWNED_UI_FILES, readProjectFile } from './su
 
 enableAutoUnmount(afterEach)
 
+const DESKTOP_QUERY = '(min-width: 1024px)'
+const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
+const ORIGINAL_MATCH_MEDIA = window.matchMedia
+const scrollIntoViewMock = vi.fn()
+
 beforeEach(() => {
   stubZeroRandomSource()
+  setTestMatchMedia({ desktop: true })
+  Object.defineProperty(Element.prototype, 'scrollIntoView', {
+    configurable: true,
+    writable: true,
+    value: scrollIntoViewMock,
+  })
+  scrollIntoViewMock.mockClear()
 })
 
 afterEach(() => {
+  Object.defineProperty(window, 'matchMedia', {
+    configurable: true,
+    writable: true,
+    value: ORIGINAL_MATCH_MEDIA,
+  })
+  document.body.replaceChildren()
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
 })
+
+function setTestMatchMedia(options: { desktop: boolean; reducedMotion?: boolean }): void {
+  const matchMedia = vi.fn((query: string) => {
+    return {
+      matches:
+        query === DESKTOP_QUERY
+          ? options.desktop
+          : query === REDUCED_MOTION_QUERY
+            ? options.reducedMotion === true
+            : false,
+      media: query,
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(() => false),
+    } as unknown as MediaQueryList
+  })
+  vi.stubGlobal('matchMedia', matchMedia)
+  Object.defineProperty(window, 'matchMedia', {
+    configurable: true,
+    writable: true,
+    value: matchMedia,
+  })
+}
 
 function stubZeroRandomSource(): void {
   vi.stubGlobal('crypto', {
@@ -71,16 +115,17 @@ describe('App', () => {
     expect(wrapper.find('header').exists()).toBe(true)
 
     expect(wrapper.get('main').classes()).toContain('page')
-    const card = wrapper.get('main > .card')
+    expect(wrapper.get('.layout-grid').classes()).toContain('layout-grid')
+    const card = wrapper.get('.config-column > .card')
     expect(card.classes()).toContain('card')
+    expect(wrapper.get('.result-column').classes()).toContain('result-column')
+    const emptyState = wrapper.get('section[aria-labelledby="result-empty-heading"]')
+    expect(emptyState.classes()).toContain('card')
+    expect(emptyState.text()).toContain('尚未生成密码短语')
+    expect(emptyState.text()).toContain('在左侧配置参数并点击「生成密码短语」，结果会显示在这里。')
 
-    expect(wrapper.findAll('h2').map((heading) => heading.text())).toEqual([
-      '生成参数',
-      '使用说明',
-      '安全边界',
-      '记忆说明',
-      '关于及署名',
-    ])
+    expect(wrapper.findAll('h2').map((heading) => heading.text())).toEqual(['生成参数', '生成结果'])
+    expect(wrapper.find('[role="tablist"]').exists()).toBe(true)
     expect(wrapper.findAll('output').map((output) => output.text())).toEqual(['5', '6', '0'])
     expect(text).toContain('84.9 bit')
     expect(text).toContain('21–36 字符')
@@ -143,14 +188,7 @@ describe('App', () => {
 
     const resultPanel = wrapper.findComponent(ResultPanel)
     expect(resultPanel.exists()).toBe(true)
-    expect(wrapper.findAll('h2').map((heading) => heading.text())).toEqual([
-      '生成参数',
-      '生成结果',
-      '使用说明',
-      '安全边界',
-      '记忆说明',
-      '关于及署名',
-    ])
+    expect(wrapper.findAll('h2').map((heading) => heading.text())).toEqual(['生成参数', '生成结果'])
     expect(resultPanel.props('passwordVisible')).toBe(false)
     expect(resultPanel.props('hintVisible')).toBe(false)
     expect(resultPanel.props('copyInFlight')).toBe(false)
@@ -179,6 +217,116 @@ describe('App', () => {
     await clickButton(wrapper, '生成密码短语')
     expect(wrapper.findComponent(ResultPanel).exists()).toBe(true)
     expect(wrapper.get('[role="status"]').text()).toBe('')
+  })
+
+  it('移动端未生成时不显示结果卡，首次生成成功会平滑滚动到结果位置', async () => {
+    setTestMatchMedia({ desktop: false })
+    const wrapper = mount(App, { attachTo: document.body })
+
+    expect(wrapper.find('.result-column').exists()).toBe(false)
+    expect(wrapper.find('[aria-labelledby="result-empty-heading"]').exists()).toBe(false)
+
+    await clickButton(wrapper, '生成密码短语')
+    await flushPromises()
+
+    expect(wrapper.findComponent(ResultPanel).exists()).toBe(true)
+    expect(wrapper.find('.result-column').exists()).toBe(true)
+    expect(scrollIntoViewMock).toHaveBeenCalledTimes(1)
+    expect(scrollIntoViewMock).toHaveBeenLastCalledWith({ block: 'start', behavior: 'smooth' })
+
+    const resultPanel = wrapper.findComponent(ResultPanel)
+    expect(resultPanel.props('passwordVisible')).toBe(false)
+    expect(resultPanel.props('hintVisible')).toBe(false)
+    const generatedPassword = String((resultPanel.props('result') as { password: string }).password)
+    expect(resultPanel.html()).not.toContain(generatedPassword)
+    expect(resultPanel.text()).toContain('••••••••••••')
+
+    scrollIntoViewMock.mockClear()
+    await clickButton(wrapper, '重新生成')
+    await flushPromises()
+    expect(scrollIntoViewMock).toHaveBeenCalledTimes(1)
+    expect(scrollIntoViewMock).toHaveBeenLastCalledWith({ block: 'start', behavior: 'smooth' })
+  })
+
+  it('移动端降低动态效果时使用即时滚动，结果已在合适区域时不滚动', async () => {
+    setTestMatchMedia({ desktop: false, reducedMotion: true })
+    const wrapper = mount(App, { attachTo: document.body })
+    await clickButton(wrapper, '生成密码短语')
+    await flushPromises()
+    expect(scrollIntoViewMock).toHaveBeenLastCalledWith({ block: 'start', behavior: 'auto' })
+    wrapper.unmount()
+
+    scrollIntoViewMock.mockClear()
+    setTestMatchMedia({ desktop: false, reducedMotion: false })
+    const rectSpy = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({
+      top: 40,
+      bottom: 140,
+      left: 0,
+      right: 300,
+      width: 300,
+      height: 100,
+      x: 0,
+      y: 40,
+      toJSON: () => ({}),
+    } as DOMRect)
+    const second = mount(App, { attachTo: document.body })
+    await clickButton(second, '生成密码短语')
+    await flushPromises()
+    expect(scrollIntoViewMock).not.toHaveBeenCalled()
+    rectSpy.mockRestore()
+  })
+
+  it('桌面端不自动滚动，切换说明、修改参数和清除结果也不滚动', async () => {
+    const wrapper = mount(App)
+    await clickButton(wrapper, '生成密码短语')
+    await flushPromises()
+    expect(scrollIntoViewMock).not.toHaveBeenCalled()
+
+    await wrapper.get('#info-tab-security').trigger('click')
+    await flushPromises()
+    expect(scrollIntoViewMock).not.toHaveBeenCalled()
+
+    await clickButton(wrapper, '五笔编码')
+    expect(wrapper.findComponent(ResultPanel).exists()).toBe(false)
+    expect(scrollIntoViewMock).not.toHaveBeenCalled()
+
+    await clickButton(wrapper, '生成密码短语')
+    await flushPromises()
+    await clickButton(wrapper, '清除')
+    expect(wrapper.findComponent(ResultPanel).exists()).toBe(false)
+    expect(scrollIntoViewMock).not.toHaveBeenCalled()
+  })
+
+  it('移动端失败、切换说明、修改参数与清除结果都不触发滚动', async () => {
+    setTestMatchMedia({ desktop: false })
+    vi.stubGlobal('crypto', {})
+    const failed = mount(App)
+    await clickButton(failed, '生成密码短语')
+    await flushPromises()
+    expect(failed.findComponent(ResultPanel).exists()).toBe(false)
+    expect(failed.get('[role="alert"]').text()).toBe('当前浏览器无法提供安全随机数，未生成结果')
+    expect(scrollIntoViewMock).not.toHaveBeenCalled()
+    failed.unmount()
+
+    stubZeroRandomSource()
+    const wrapper = mount(App)
+    await clickButton(wrapper, '生成密码短语')
+    await flushPromises()
+    scrollIntoViewMock.mockClear()
+
+    await wrapper.get('details.info-disclosure summary').trigger('click')
+    expect(scrollIntoViewMock).not.toHaveBeenCalled()
+
+    await clickButton(wrapper, '五笔编码')
+    expect(wrapper.findComponent(ResultPanel).exists()).toBe(false)
+    expect(scrollIntoViewMock).not.toHaveBeenCalled()
+
+    await clickButton(wrapper, '生成密码短语')
+    await flushPromises()
+    scrollIntoViewMock.mockClear()
+    await clickButton(wrapper, '清除')
+    expect(wrapper.findComponent(ResultPanel).exists()).toBe(false)
+    expect(scrollIntoViewMock).not.toHaveBeenCalled()
   })
 
   it('低熵配置仍可生成，提示不阻断生成按钮', async () => {
@@ -261,6 +409,11 @@ describe('App', () => {
     expect(css).toContain('--color-page-start: #eaf7f6;')
     expect(css).toContain('--color-page-end: #e7eefb;')
     expect(css).toContain('--radius-card: 18px;')
+    expect(css).toContain('.layout-grid')
+    expect(css).toContain('@media (min-width: 1024px)')
+    expect(css).toContain('scroll-margin-top: 16px;')
+    expect(css).toContain('.memory-grid')
+    expect(css).toContain('grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));')
     expect(css).not.toContain('#0891b2')
     expect(css).not.toMatch(/@font-face|url\(|@import\s+url|https?:\/\//)
     expect(css).not.toMatch(/prefers-color-scheme\s*:\s*dark|color-scheme\s*:\s*dark/)

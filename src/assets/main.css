@@ -79,7 +79,31 @@
 
 @layer components {
   .page {
-    @apply mx-auto flex min-h-dvh w-full max-w-[600px] flex-col px-4 pt-5 pb-12 sm:px-5 sm:pt-8;
+    @apply mx-auto flex min-h-dvh w-full max-w-[1120px] flex-col px-4 pt-5 pb-12 sm:px-5 sm:pt-8;
+  }
+
+  .layout-grid {
+    @apply grid min-w-0 grid-cols-1;
+  }
+
+  @media (min-width: 1024px) {
+    .layout-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: 24px;
+      align-items: start;
+    }
+  }
+
+  .result-column {
+    @apply min-w-0;
+    margin-top: 16px;
+    scroll-margin-top: 16px;
+  }
+
+  @media (min-width: 1024px) {
+    .result-column {
+      margin-top: 0;
+    }
   }
 
   .card {
@@ -181,6 +205,37 @@
     @apply h-px w-full bg-line;
   }
 
+  .info-tabs {
+    @apply flex items-center gap-1 border-b border-line;
+  }
+
+  .info-tab {
+    @apply inline-flex min-h-11 items-center px-3 text-[14px] font-medium text-muted transition-colors hover:text-brand;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+  }
+
+  .info-tab-active {
+    @apply text-brand;
+    border-bottom-color: var(--color-brand);
+  }
+
+  .info-tab-panel {
+    @apply pt-3;
+  }
+
+  .info-summary {
+    @apply min-h-11 cursor-pointer py-2 text-[15px] font-semibold text-ink;
+  }
+
+  .info-disclosure-body {
+    @apply pt-1 pb-2;
+  }
+
+  .info-list {
+    @apply mt-3 list-disc space-y-2 pl-5 text-[13px] leading-[1.75] text-muted;
+  }
+
   .row {
     @apply flex flex-wrap items-center gap-2.5;
   }
@@ -191,6 +246,16 @@
 
   .pw-value {
     @apply font-mono text-[19px] leading-tight tracking-[0.02em] break-all text-ink;
+  }
+
+  .memory-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+    gap: 8px;
+  }
+
+  .memory-grid > li {
+    min-width: 0;
   }
 
   .link {

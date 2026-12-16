@@ -79,12 +79,16 @@ export interface ForbiddenSourceRule {
   readonly pattern: RegExp
 }
 
-/** S3 负责的全部界面源码（模板与入口）。 */
+/** 界面源码与负责布局、媒体查询的客户端工具（模板与入口）。 */
 export const OWNED_UI_FILES = [
   'src/App.vue',
   'src/components/ConfigPanel.vue',
   'src/components/ResultPanel.vue',
   'src/components/InfoSection.vue',
+  'src/components/InfoContent.vue',
+  'src/components/infoCategories.ts',
+  'src/composables/useMediaQuery.ts',
+  'src/composables/useResultAutoScroll.ts',
   'src/main.ts',
 ] as const
 

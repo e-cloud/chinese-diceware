@@ -26,7 +26,7 @@ const modeLabel = computed<'拼音编码' | '五笔编码'>(() =>
 </script>
 
 <template>
-  <section aria-labelledby="result-heading" class="card mt-4">
+  <section aria-labelledby="result-heading" class="card">
     <div class="flex flex-wrap items-start justify-between gap-2">
       <h2 id="result-heading" class="card-title text-[17px]">生成结果</h2>
       <span class="badge badge-accent">{{ modeLabel }}</span>
@@ -112,7 +112,7 @@ const modeLabel = computed<'拼音编码' | '五笔编码'>(() =>
           展开记忆提示即显示完整秘密；密码与中文提示任一部分可见，都等于完整秘密已暴露。
         </p>
 
-        <ol class="list-none space-y-2 p-0">
+        <ol class="memory-grid list-none p-0">
           <li
             v-for="(entry, index) in result.selected"
             :key="index"
