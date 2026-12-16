@@ -198,9 +198,18 @@ async function checkSiteInBrowser(siteUrl, report) {
     }
 
     await page.getByRole('button', { name: '清除', exact: true }).click()
-    await page
-      .getByRole('heading', { level: 2, name: '生成结果', exact: true })
-      .waitFor({ state: 'detached', timeout: 10_000 })
+    await page.waitForFunction(
+      () => document.querySelectorAll('span.select-none, span.whitespace-pre-wrap').length === 0,
+      undefined,
+      { timeout: 10_000 },
+    )
+    const clearedSecretNodes = await page
+      .locator('span.select-none, span.whitespace-pre-wrap')
+      .count()
+    const emptyResultPlaceholder = page.getByText('尚未生成密码短语', { exact: true })
+    if (clearedSecretNodes !== 0 || !(await emptyResultPlaceholder.isVisible())) {
+      throw new Error('点击清除后结果未清空，或桌面端空结果占位未显示。')
+    }
 
     const finalUrl = page.url()
     if (finalUrl !== siteUrl) {
