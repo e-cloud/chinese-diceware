@@ -1,14 +1,14 @@
 # 实现报告（IMPLEMENTATION_REPORT）
 
 - 项目：`chinese-diceware`（中文 Diceware 单文件离线口令生成器）。
-- 文档快照：2026-12-16；包含 S1–S4 交付、OnePass V1 风格 UI 改造与 GitHub Actions + GitHub Pages 原生部署接入后的更新。
-- 结论：本地实现、构建、测试与真实浏览器核验已就位；UI 已按 OnePass V1 浅色产品家族规范调整；部署已改为 GitHub Actions + GitHub Pages 原生 artifact 工作流并移除 `gh-pages` 依赖。仓库没有配置 Git 远端、未推送、未实际部署；远端创建、推送与 Pages 仓库设置由维护者完成。最终本地发布门禁在包含本报告的最终 HEAD 上执行，绑定结果以本地 `reports/` 与最终汇报为准。
+- 文档快照：2026-12-16；包含 S1–S4 交付、OnePass V1 风格 UI 改造、响应式布局与分类说明区优化，以及 GitHub Actions + GitHub Pages 原生部署接入后的更新。
+- 结论：本地实现、构建、测试与真实浏览器核验已就位；UI 已按 OnePass V1 浅色产品家族规范调整，并支持桌面双栏/Tab 与移动单列/Collapse 的响应式交互；部署已改为 GitHub Actions + GitHub Pages 原生 artifact 工作流并移除 `gh-pages` 依赖。仓库没有配置 Git 远端、未推送、未实际部署；远端创建、推送与 Pages 仓库设置由维护者完成。最终本地发布门禁在包含本报告的最终 HEAD 上执行，绑定结果以本地 `reports/` 与最终汇报为准。
 
 ## 一、交付快照与结论
 
-- 当前代码提交：`084a910`（OnePass V1 视觉风格改造）、`ceddbd7`（授权 `file://` 剪贴板测试）、`d1c6338`（GitHub Actions 与部署改造）；其前序基线为 `5ca0b1a`。文档更新提交位于这些提交之后。
-- 本地验证基线：21 个测试文件 316 项单测、完整本地 E2E 84 项（Chrome 42 + Edge 42）、`check:artifact` 89 项（0 失败、1 warning），HTML 为 `1,089,560` 字节、SHA-256 `4c730020ba9824105508e97b1ecbf22cc635cbed4378419d930d44e868d5bf44`。最终门禁在包含本报告的 HEAD 上以干净工作区执行，候选报告应绑定该 HEAD 且 `sourceClean=true`。
-- CI 做检查、一次构建与同一 artifact 的 E2E；Deploy 在 `main` 分支 CI 成功后下载同一 artifact 并部署到 GitHub Pages，再执行线上核验。未新增 PWA、Service Worker、后端或额外运行时依赖。
+- 最新代码提交：`1160030`（响应式布局与分类说明区）。此前本地历史为 `084a910`（OnePass V1 视觉风格改造）、`ceddbd7`（授权 `file://` 剪贴板测试）、`d1c6338`（GitHub Actions 与部署改造）；其前序基线为 `5ca0b1a`。文档更新提交位于这些提交之后。
+- 本地验证基线：22 个测试文件 329 项单测、完整本地 E2E 98 项（Chrome 49 + Edge 49）、`check:artifact` 89 项（0 失败、1 warning），HTML 为 `1,095,088` 字节、SHA-256 `b43a9ff9573d0146d3aace4f14e509a5288a0a5eaa4ab46deeacd5a336a599bc`。最终门禁在包含本报告的 HEAD 上以干净工作区执行，候选报告应绑定该 HEAD 且 `sourceClean=true`。
+- CI 做检查、一次构建与同一 artifact 的 E2E；Deploy 在 `main` 分支 CI 成功后下载同一 artifact 并部署到 GitHub Pages，再执行线上核验。未新增 PWA、Service Worker、后端或额外运行时依赖；本次响应式改造未改动 `gh-pages` 移除后的部署机制。
 - 未创建 Git 远端、未推送、未部署；没有 `gh-pages` 分支，`package.json`、锁文件与脚本中均无 `gh-pages` 依赖或用法。
 
 ## 二、版本与环境
@@ -26,24 +26,24 @@
 
 以下为当前主工作区 `dist/` 与锁文件的实际值（单位：字节）：
 
-- `dist/chinese-diceware.html`：`1,089,560` 字节，SHA-256 `4c730020ba9824105508e97b1ecbf22cc635cbed4378419d930d44e868d5bf44`。
-- `dist/index.html`：`1,089,560` 字节，SHA-256 与主 HTML 相同。
+- `dist/chinese-diceware.html`：`1,095,088` 字节，SHA-256 `b43a9ff9573d0146d3aace4f14e509a5288a0a5eaa4ab46deeacd5a336a599bc`。
+- `dist/index.html`：`1,095,088` 字节，SHA-256 与主 HTML 相同。
 - `dist/THIRD_PARTY_NOTICES.md`：`7,228` 字节，SHA-256 `71ca2da50cf84695466831e830dcac0d5f353e9bf55f4e6eb8e4fd102781f0d1`。
-- `dist/SHA256SUMS.txt`：`254` 字节，SHA-256 `60e8b07956128663e6d4fc9bf4c0226a161d7e1443c29d9f7c2b83ae0255c7d5`。
+- `dist/SHA256SUMS.txt`：`254` 字节，SHA-256 `a9650e73da9cec936c1a4c1a34dacb6af2bf2aee36f34d62701ffc8365fa668f`。
 - `pnpm-lock.yaml`：`93,422` 字节，SHA-256 `829cc1fb80ba458d70ee1ff1f25d0687db6cf76323e0997565e3e5d4444e1aad`。
 - 根目录 `THIRD_PARTY_NOTICES.md` 与 `dist/THIRD_PARTY_NOTICES.md` 字节相同，SHA-256 均为上述 notices 值。
 
 `dist/SHA256SUMS.txt` 的完整内容为以下三行（不包含清单文件自身）：
 
 ```text
-4c730020ba9824105508e97b1ecbf22cc635cbed4378419d930d44e868d5bf44  chinese-diceware.html
-4c730020ba9824105508e97b1ecbf22cc635cbed4378419d930d44e868d5bf44  index.html
+b43a9ff9573d0146d3aace4f14e509a5288a0a5eaa4ab46deeacd5a336a599bc  chinese-diceware.html
+b43a9ff9573d0146d3aace4f14e509a5288a0a5eaa4ab46deeacd5a336a599bc  index.html
 71ca2da50cf84695466831e830dcac0d5f353e9bf55f4e6eb8e4fd102781f0d1  THIRD_PARTY_NOTICES.md
 ```
 
-- 同一 HTML 的压缩大小由 Node `zlib` 只读复核：gzip level 9 为 `177,422` 字节，brotli 默认参数为 `130,114` 字节。压缩值与哈希不写入产物，只作为交付体积说明。
+- 同一 HTML 的压缩大小由 Node `zlib` 只读复核：gzip level 9 为 `179,286` 字节，brotli 默认参数为 `131,560` 字节。压缩值与哈希不写入产物，只作为交付体积说明。
 - `dist/` 恰好包含上述四个文件；`dist/index.html` 与 `dist/chinese-diceware.html` 字节级相同，可直接复制任一文件离线打开。
-- `reports/release-candidate.json` 在最终门禁后应记录：`schemaVersion=1`、`result=PASS`、`sourceClean=true`、当前 HEAD 的 40 位提交、对应 `candidateId`、`htmlBytes=1089560`、`htmlSha256=4c7300…`，并包含 HTML/notices/清单/lockfile 哈希与 CSP 哈希。该报告被 Git 忽略，以最终运行结果为准。
+- `reports/release-candidate.json` 在最终门禁后应记录：`schemaVersion=1`、`result=PASS`、`sourceClean=true`、当前 HEAD 的 40 位提交、对应 `candidateId`、`htmlBytes=1095088`、`htmlSha256=b43a9ff9…`，并包含 HTML/notices/清单/lockfile 哈希与 CSP 哈希。该报告被 Git 忽略，以最终运行结果为准。
 - `reports/artifact-check.json` 记录：`result=PASS`、89 个检查项全部通过、0 个失败、1 个 warning（通用 Vue 运行时字面量）。
 - `reports/wordlist-verification.json` 记录：`result=pass`；pinyin8k 与 wubi8k 均为 8192 项，唯一编码 8192、前缀冲突 0；拼音编码长度 3–6（分布 13/577/2553/5049），五笔编码全部为 4；生成词表 JSON 为 `963,447` 字节，SHA-256 `f07b347dc620dfb63be33ff3b4cd1bc9044c4c4de183a88505eac28cf51c7a60`。
 - 上述 `dist/`、`reports/`、`.build/` 均被 `.gitignore` 忽略，不随仓库提交；从仓库克隆后需要本地构建才能得到这些文件。
@@ -66,11 +66,13 @@
 - `084a910`：UI 视觉改造，采用 OnePass V1 浅色产品家族规范；保留全部功能、交互逻辑、安全边界与 44px 触控目标。
 - `ceddbd7`：新增授权上下文下 `file://` 剪贴板内容一致性的 E2E 测试。
 - `d1c6338`：GitHub Actions CI/Deploy、GitHub Pages 原生部署、artifact 绑定与线上核验脚本，移除 `gh-pages` 依赖；同步更新 Playwright CI 项目选择与 `.nvmrc`。
-- 本次对 README 与 IMPLEMENTATION_REPORT 的更新作为最后一个文档提交；写入时其提交哈希尚不存在，因此不预填，最终以 `git rev-parse HEAD` 与最终汇报为准。
+- `1160030`：响应式布局与分类说明区改造；Desktop 双栏与三类说明 Tab、Mobile 单列与生成后滚动、原生 `details` 折叠；新增 `InfoContent.vue`、`infoCategories.ts`、`useMediaQuery.ts`、`useResultAutoScroll.ts` 及对应单测、组件/E2E 更新；未改动核心密码学与部署机制。
+- 本次响应式改造后对 README 与 IMPLEMENTATION_REPORT 的更新作为最后一个文档提交；写入时其提交哈希尚不存在，因此不预填，最终以 `git rev-parse HEAD` 与最终汇报为准。
 
 与计划的差异：
 
 - 计划的 S2 拆为 C3（核心算法）与 C4（状态控制器），实际合并为 `7f0716a`；计划 C6–C8 之外增加了 CSP 哈希加引号修复 `af70be0`、发布门禁 `1da5ae8` 与 Vitest 收集隔离修复 `22fcde9`。
+- 用户后续追加的响应式布局与说明区优化不在旧计划内，落地为提交 `1160030`；未修改密码算法、词表、默认参数、剪贴板/TTL 行为、CSP 或部署机制。
 - 部署机制由计划中的 `gh-pages` 工具与发布分支改为 GitHub Actions + GitHub Pages 原生 artifact 工作流；旧执行方案中的部署章节仅保留为历史记录，并在文档顶部标注已被取代。
 - 本次改造新增 UI、CI 与测试提交；最终文档提交之前的所有验证数字以第 1 至 5 节为准。后续发布门禁仍不会自动运行于 GitHub Actions（CI/Deploy 只复用一次构建产物）。
 
@@ -84,14 +86,14 @@
 
 ### 5.2 单元、脚本与组件测试
 
-- `pnpm test`：21 个测试文件、316 项通过；证据为最终门禁日志 `.build/verify-release.log`。
-- 21 个文件包括：`tests/unit/random.test.ts`（11）、`config.test.ts`（10）、`constants.test.ts`（2）、`generator.test.ts`（12）、`wordlists.test.ts`（7）、`clipboard.test.ts`（6）、`usePassphrase.test.ts`（31）；`tests/component/App.spec.ts`（8）、`ConfigPanel.spec.ts`（8）、`InfoSection.spec.ts`（4）、`ResultPanel.spec.ts`（12）；`tests/scripts/verify-release.test.mjs`（8）、`check-artifact.test.mjs`（45）、`csp-assemble.test.mjs`（41）、`build-candidate.test.mjs`（9）、`build-wordlists.test.mjs`（9）、`wordlist-validation.test.mjs`（69）、`fetch-wordlists.test.mjs`（7）、`wordlists-real.test.mjs`（8）、新增 `verify-built-artifact.test.mjs`（5）与 `deploy-workflows.test.mjs`（4）。
+- `pnpm test`：22 个测试文件、329 项通过；证据为最终门禁日志 `.build/verify-release.log`。
+- 22 个文件包括：`tests/unit/random.test.ts`（11）、`config.test.ts`（10）、`constants.test.ts`（2）、`generator.test.ts`（12）、`wordlists.test.ts`（7）、`clipboard.test.ts`（6）、`usePassphrase.test.ts`（31）、`useResultAutoScroll.test.ts`（6）；`tests/component/App.spec.ts`（12）、`ConfigPanel.spec.ts`（8）、`InfoSection.spec.ts`（7）、`ResultPanel.spec.ts`（12）；`tests/scripts/verify-release.test.mjs`（8）、`check-artifact.test.mjs`（45）、`csp-assemble.test.mjs`（41）、`build-candidate.test.mjs`（9）、`build-wordlists.test.mjs`（9）、`wordlist-validation.test.mjs`（69）、`fetch-wordlists.test.mjs`（7）、`wordlists-real.test.mjs`（8）、`verify-built-artifact.test.mjs`（5）与 `deploy-workflows.test.mjs`（4）。
 - 其中 8 项 `verify:release` 报告校验单测覆盖：干净报告接受、非干净工作区拒绝、旧提交/错误候选 ID 拒绝、`result`/`schemaVersion` 与对象类型拒绝、两个入口哈希、文件白名单与顶层摘要、非法 SHA-256/HEAD、工作区空白输出判定。
 - 证据文件：`.build/verify-release.log` 是最终门禁记录；`.build/unit-final.log` 是更早的 18 文件/299 项记录（发生在 `verify-release` 单测加入之前），不作为本报告最终口径。
 
 ### 5.3 真实浏览器端到端测试
 
-- `pnpm test:e2e`：完整本地运行 84 项通过（Chrome 42 项 + Edge 42 项）；`workers: 1`、`retries: 0`、无跳过、无失败。证据为最终门禁日志 `.build/verify-release.log`。CI 中由 Playwright 配置的 `CI` 条件只运行 Chrome 项目（新增 file 剪贴板测试同步在 Chrome 运行）。
+- `pnpm test:e2e`：完整本地运行 98 项通过（Chrome 49 项 + Edge 49 项）；`workers: 1`、`retries: 0`、无跳过、无失败。证据为最终门禁日志 `.build/verify-release.log`。CI 中由 Playwright 配置的 `CI` 条件只运行 Chrome 项目（新增 file 剪贴板测试与响应式用例同步在 Chrome 运行）。
 - 运行方式：Playwright 以系统 Chrome/Edge 频道加载最终 `dist/` 单文件；串行执行；`trace`、截图、视频全部关闭。
 - A10 时钟：关闭浏览器时钟后推进 299,999 ms 仍可显示/复制，再推进 1 ms 后结果为“结果已到期，已清除”，显示/复制/清除按钮消失。
 - A10 BFCache：`pageshow.persisted` 全部为 `false`、`navigation.type=back_forward`、`notRestoredReasons=null`，测试环境未实际进入 BFCache；旧结果未复活，刷新后恢复默认且不自动生成，日志标记 `[E2EUNVERIFIED]`。
@@ -105,12 +107,13 @@
 - A14：在 320×568、390×844、1280×800 三个视口下，初始、默认隐藏、最大配置隐藏、长密码揭示、记忆提示展开均无横向滚动；全部可见按钮不小于 44×44 px；隐藏占位符固定 12 个圆点，不同长度下尺寸一致；最大五笔配置的 66 字符密码在窄视口换行；12 条记忆提示与低熵提示不溢出。
 - A14 键盘/ARIA：Tab 顺序、Enter/Space 激活、焦点指示可见、Esc 不清除、`aria-expanded`/`aria-pressed`/禁用态同步；记忆提示收起后可 Tab 越过信息区到达 body 并回到首个按钮（无陷阱）。
 - 独立 HTTP 服务测试：白名单 GET/HEAD 返回原文与安全头；查询串不改变白名单匹配；路径编码、目录列表、源码/构建目录、路径穿越被拒绝；非 GET/HEAD 返回 405；端口被占用时明确失败且不复用已有进程。
+- 响应式布局与说明区（`tests/e2e/responsive-layout.spec.ts`，每个浏览器 7 项）：六视口列数/空状态/说明形态/触控目标/无横向溢出；生成成功后的移动端滚动与桌面不滚动；桌面说明 Tab 的默认项、点击与 ArrowRight/Home/End 切换、单面板与许可全文；移动端说明 `<details>` 默认收起、可多开、整行触控与嵌套许可；`prefers-reduced-motion` 即时滚动；1280→390→1280 断点切换保留结果且不滚动；说明区展开不产生网络请求或 CSP 违规。
 
 ### 5.4 发布门禁
 
-- 本次改造后的最终门禁：在包含本报告的最终 HEAD 上、工作区干净时运行 `pnpm verify:release`。流程为：干净树检查 → `verify:fast`（Lint/格式/类型/21 个文件 316 项单测/一次构建）→ 候选报告与当前 HEAD 绑定校验 → 不重建候选运行完整本地 E2E（84 项）→ 再次确认候选报告与 `dist/` 未变化 → `check:artifact`（89 项、0 失败、1 warning）。候选报告应绑定该 HEAD、`sourceClean=true`，HTML SHA-256 应与磁盘文件 `4c7300…` 一致；最终结果以本地运行日志与 `reports/release-candidate.json` 为准。
+- 本次改造后的最终门禁：在包含本报告的最终 HEAD 上、工作区干净时运行 `pnpm verify:release`。流程为：干净树检查 → `verify:fast`（Lint/格式/类型/22 个文件 329 项单测/一次构建）→ 候选报告与当前 HEAD 绑定校验 → 不重建候选运行完整本地 E2E（98 项）→ 再次确认候选报告与 `dist/` 未变化 → `check:artifact`（89 项、0 失败、1 warning）。候选报告应绑定该 HEAD、`sourceClean=true`，HTML SHA-256 应与磁盘文件 `b43a9ff9…` 一致；最终结果以本地运行日志与 `reports/release-candidate.json` 为准。
 - 发布的严格前提由脚本实现：开始时 `git status --porcelain --untracked-files=all` 必须为空；`verify:fast` 后与 E2E 后再次检查；候选报告必须满足 schema、`result=PASS`、`sourceClean=true`、`sourceCommit=当前 HEAD`、`candidateId=HEAD 前 12 位`、四个文件白名单与摘要一致；`dist/chinese-diceware.html` 实际哈希必须等于报告。
-- **时点说明**：`1da5ae8`、`22fcde9` 等记录属于本次 UI/部署改造之前的基线阶段；改造后的最终门禁在包含本报告的最终 HEAD 上执行一次，结果不写回本报告，以本地 `reports/release-candidate.json`、运行日志与最终汇报为准。
+- **时点说明**：`1da5ae8`、`22fcde9` 等记录属于 UI/部署改造之前的基线阶段；响应式改造后的最终门禁在包含本报告的最终 HEAD 上执行一次，结果不写回本报告，以本地 `reports/release-candidate.json`、运行日志与最终汇报为准。
 
 ### 5.5 两次全新克隆复核
 
@@ -128,6 +131,7 @@
   - 生成后显示密码并展开记忆提示，等待结果区域消失；显示后约等待 `299,903 ms`，结果标题、密码与记忆提示均从 DOM 移除，状态变为“结果已到期，已清除”。
   - 证据：`.build/manual-expiry-result.json`、`.build/manual-expiry.log` 与 `.build/manual-expiry.mjs`；脚本不输出密码或提示内容。
 - 剪贴板环境限制：当前工具会话中的有界面 Chrome 无法读取系统剪贴板（独立探针的 HTTP `writeText` → `readText` 往返为空，PowerShell `Get-Clipboard` 也为空），因此有界面环境的复制只验证到成功/失败状态与提示文案；`file://` 内容一致性由授权上下文的 E2E 验证（见 5.3）。
+- 响应式界面截图：无头 Chrome `159.0.8154.58` 打开最终 `dist` 单文件，在 `1280×900` 与 `390×844` 下截取 6 张审阅截图：桌面初始空状态、生成后遮蔽、安全说明 Tab；移动初始、生成后滚动到结果、说明多开并展示嵌套许可。截图中均未显示明文密码或展开记忆提示；文件位于 `.build/screenshots/`（Git 忽略，不随源码提交）。
 
 ### 5.7 GitHub Actions 与部署改造的本地验证
 
@@ -151,14 +155,14 @@
 - **A11 复制：PARTIAL（已知非阻塞限制）。** 单元测试覆盖精确写入一次、单飞禁用、Promise 未兑现/拒绝/永不结算、清除/到期/新生成交叉、不自动揭示、失败降级；组件测试覆盖复制禁用与不触碰剪贴板；E2E 在 HTTP 下通过浏览器 Clipboard API 比对隐藏态复制的完整密码，并验证失败注入与清除不清空剪贴板。新增授权上下文 `file://` 测试在无头 Chrome/Edge 中断言隐藏态复制后的 `navigator.clipboard.readText()` 结果与随后揭示的完整密码布尔相等；未授予权限的 `file://` 场景仍标记 `PARTIAL`，未做操作系统级读取，有界面工具环境无法读取系统剪贴板。因此 A11 记 `PARTIAL`。
 - **A12 离线及隐私：PASS。** E2E 在断网 `file://` 下打开两个入口并生成拼音/五笔结果；请求仅主文档；本地/会话存储、Cookie、IndexedDB、Cache 为空或未创建；Service Worker 访问被拒绝（`SecurityError`）；`navigator.onLine=false`；预设与步进器清空结果且不写入存储。独立 HTTP 服务测试覆盖白名单、路径穿越与端口占用。证据为 `tests/e2e/a12-offline.spec.ts`、`serve-dist.spec.ts` 与产物检查。
 - **A13 安全构建：PASS。** `pnpm check:artifact` 89 项通过、0 失败、1 warning；13 条源码负面规则与 9 条最终 HTML 调试标识规则全部 0 命中；生产产物无测试 RNG 注入、调试入口、HMR 客户端、source map 或本机路径；CSP 正向在 `file://`/HTTP 均执行，未授权内联 script、`eval`、`new Function`、静态事件/style 属性、`javascript:` URL 与外部 fetch/脚本/图片/iframe 均被阻止；最终 HTML 中仅存在 Vue 运行时通用字面量提示（`info-html-sink: 7`、`info-style-mutation: 7`），不构成失败。静态外链解析局限与未点击验证见第八节。
-- **A14 可用性：PASS（限已测试环境）。** 本机真实 Chrome/Edge 在 320×568、390×844、1280×800 下完成布局、触控目标尺寸、长密码/长提示换行与占位符固定尺寸检查；键盘 Tab 顺序、Enter/Space、焦点可见、Esc、无焦点陷阱、ARIA 状态同步均通过。未验证项（真实触屏手势、Firefox/Safari、真实移动设备、屏幕阅读器、外部链接实际点击）只作为限制记录，不扩大为本项通过范围。
-- **A15 交付与可复现：PASS（以最终 HEAD 门禁为准）。** 当前证据：21 个测试文件 316 项单测、完整本地 E2E 84 项、`check:artifact` 89 项/0 失败/1 warning、产物哈希 `4c7300…`；最终 `pnpm verify:release` 在包含本报告的 HEAD 干净工作树上执行，候选报告绑定该 HEAD 且 `sourceClean=true`；CI 每次在全新 Ubuntu runner 上构建唯一产物，E2E 与 Pages 部署复用同一 artifact；`verify-built-artifact` 与 `verify-deploy` 脚本及本地冒烟已就绪；实际 GitHub 运行/部署尚未发生（无远端）。
+- **A14 可用性：PASS（限已测试环境）。** 本机真实 Chrome/Edge 在 320×568、390×844、768×1024、1024×768、1280×800、1440×900 六个视口下完成布局、触控目标尺寸、长密码/长提示换行与占位符固定尺寸检查；桌面双栏/空状态、移动单列/无空结果卡、说明区 Tab 与 `<details>` 折叠、生成后移动端滚动（含 reduced-motion 与断点动态切换）均通过；键盘 Tab 顺序、Enter/Space、焦点可见、Esc、无焦点陷阱、ARIA 状态同步及说明 Tab 的方向键/Home/End 切换通过。未验证项（真实触屏手势、Firefox/Safari、真实移动设备、屏幕阅读器、外部链接实际点击）只作为限制记录，不扩大为本项通过范围。
+- **A15 交付与可复现：PASS（以最终 HEAD 门禁为准）。** 当前证据：22 个测试文件 329 项单测、完整本地 E2E 98 项、`check:artifact` 89 项/0 失败/1 warning、产物哈希 `b43a9ff9…`；最终 `pnpm verify:release` 在包含本报告的 HEAD 干净工作树上执行，候选报告绑定该 HEAD 且 `sourceClean=true`；CI 每次在全新 Ubuntu runner 上构建唯一产物，E2E 与 Pages 部署复用同一 artifact；`verify-built-artifact` 与 `verify-deploy` 脚本及本地冒烟已就绪；实际 GitHub 运行/部署尚未发生（无远端）。
 
 ## 七、负面断言、静态扫描范围、检索式与命中数
 
 ### 7.1 源码负面扫描（`reports/artifact-check.json`）
 
-- 扫描范围：`src/` 下 13 个文件（`App.vue`、`ConfigPanel.vue`、`InfoSection.vue`、`ResultPanel.vue`、`usePassphrase.ts`、`config.ts`、`constants.ts`、`generator.ts`、`random.ts`、`types.ts`、`wordlists.ts`、`main.ts`、`clipboard.ts`）。
+- 扫描范围：`src/` 下 17 个文件（`App.vue`、`ConfigPanel.vue`、`InfoContent.vue`、`InfoSection.vue`、`ResultPanel.vue`、`usePassphrase.ts`、`useMediaQuery.ts`、`useResultAutoScroll.ts`、`infoCategories.ts`、`config.ts`、`constants.ts`、`generator.ts`、`random.ts`、`types.ts`、`wordlists.ts`、`main.ts`、`clipboard.ts`）。
 - 明确跳过：`src/assets/main.css`（由产物结构检查覆盖）与 `src/env.d.ts`（纯类型声明，无运行时逻辑）。
 - 扫描口径：脚本规则在 JS/TS 与 Vue `<script>` 中执行；模板规则与脚本规则同时扫描 Vue `<template>`；注释区间内的命中被忽略；字符串/模板字符串内容仍参与扫描（fail-closed）。来源为 `scan.source.notes`。
 - 13 条规则及实际命中数（正则按 JSON 解码后的 `pattern` 记录；所有规则 `hits=0`）：
@@ -223,6 +227,7 @@
 - **剪贴板验证范围**：HTTP 与授权上下文的 `file://` 无头 Chrome/Edge 测试通过浏览器 Clipboard API 的 `readText()` 比对隐藏态复制内容，不是操作系统级读取；未授予权限的 `file://` 场景与有界面环境只验证状态与提示（有界面工具环境的系统剪贴板不可读）；未覆盖剪贴板历史或云同步。
 - **CI 与线上部署尚未实际运行**：仓库没有远端、未推送、未部署；工作流仅通过本地静态解析与契约测试，尚未在 GitHub 上实际触发；没有真实 GitHub Pages URL、线上 HTML 哈希或线上 Service Worker 状态。
 - **浏览器/设备覆盖**：未在 Firefox、Safari、真实移动设备或屏幕阅读器上测试；未模拟真实触屏手势；未在真实 Android/iOS 上验证文件打开方式、移动端剪贴板权限或后台节流。
+- **响应式与说明区验证范围**：桌面双栏、移动单列、三类说明 Tab/原生 `<details>` 折叠、生成后滚动与 `prefers-reduced-motion` 只在 Windows 本机 Chrome/Edge 中通过 Playwright 验证，未在真实手机、平板、Firefox、Safari 或屏幕阅读器上验证；reduced-motion 由浏览器媒体查询模拟触发，未验证操作系统级设置切换。截图由无头 Chrome 生成，仅用于审阅视觉结果，不替代上述设备覆盖。
 - **外链点击**：E2E 未实际点击关于区外链；只由组件测试验证地址、`target`、`rel` 与提示文案。
 - **部署与同源**：实际部署后，同一主机其他项目与本项目共享 Origin，路径不是安全边界；部署后的脚本会只读记录 Service Worker 控制器与注册状态，不注销或修改注册。当前无真实线上 Origin 可检查。
 - **内存残留**：JavaScript 字符串、浏览器进程内存、交换文件、崩溃转储与屏幕截图不能保证被清除；清除仅移除应用引用。
@@ -246,6 +251,7 @@
 - **静态外链扫描范围限制被接受并登记**：不把 `externalLinks=[]` 当作无外链证明，由组件测试补足链接属性验证，并在限制中登记未在 E2E 实际点击。
 - **D-11 OnePass V1 视觉规范**：UI 采用 OnePass V1 的浅色产品家族配色、渐变背景、卡片、按钮、徽标、提示与结果面板规范，保留 Chinese Diceware 自身信息结构、全部功能/交互逻辑、密码学设计与 44px 触控目标；不照搬 OnePass 的布局或版本管理机制。
 - **D-12 GitHub Actions 原生 Pages 部署**：撤销 `gh-pages` 工具与发布分支，改用 GitHub Actions + GitHub Pages 官方 artifact 工作流；CI 只构建一次，E2E 与 Deploy 复用同一 artifact；不在部署阶段重建产物，不新增 PWA、Service Worker、后端或额外运行时依赖；远端创建、推送与 Pages 仓库设置由维护者完成。
+- **D-13 响应式布局与说明区**：以 1024px 为断点，桌面采用参数/结果 1:1 双栏（最大宽 1120px）与三类说明 Tab，移动采用单列、生成成功后一次结果滚动与原生 `<details>` 折叠；空结果卡只在桌面渲染；说明内容合并为 `InfoContent.vue`/`infoCategories.ts` 共用；滚动判定使用 `useMediaQuery`/`useResultAutoScroll`，结果顶部已在视口约 35% 安全区内时跳过重复滚动，并尊重 `prefers-reduced-motion`；布局与说明状态只保存在内存，不新增持久化、依赖或核心逻辑改动。
 
 ## 十、计划偏离与未实现项
 
@@ -254,6 +260,7 @@
 - **`verify:release` 额外包装**：本地仍保留干净树、候选绑定、E2E 不重建与最终 `check:artifact` 的严格门禁及 8 项报告校验单测；GitHub Actions 不重复执行该本地包装，而由 CI 唯一构建 artifact、Deploy 下载同一 artifact 并校验绑定来落实 Build Once / Test Same Artifact / Deploy Same Artifact。
 - **静态外链扫描局限**：`check-artifact` 的 `external-links:about-only` 通过，但 `externalLinks` 为空，原因是客户端渲染锚点在脚本字符串中；实际链接验证依赖组件测试，浏览器未点击验证。
 - **未执行实际推送与部署**：没有创建远端、没有推送、没有线上 URL；GitHub Actions 工作流未在 GitHub 上实际触发；部署后的 `verify-deploy` 需在用户推送并启用 Pages 后运行。
+- **响应式需求追加**：用户后续提出的桌面双栏/移动单列、分类说明区、移动端生成后滚动与说明折叠不在原计划内，提交 `1160030` 实现；未修改密码算法、词表、默认参数、剪贴板/TTL、安全策略或 CI/部署配置，新增组件/组合式函数与测试随该提交加入。
 - **已知非阻塞限制**：BFCache 完整自动化验证、移动端全量真机、Firefox/Safari 兼容矩阵与 Vue 运行时通用字面量 warning 继续如实登记，不再作为发行阻塞条件。
 
 ## 十一、最终门禁与复现说明
