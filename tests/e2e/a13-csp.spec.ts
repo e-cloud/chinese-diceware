@@ -21,24 +21,6 @@ import {
 
 const DEFAULT_CONFIG = { wordCount: 5, digitCount: 6, symbolCount: 0 }
 
-// 不同浏览器/色彩配置可能把同一 sRGB 十六进制色值取整到相差 1–2 的通道值。
-function expectRgbNear(
-  actual: string | undefined,
-  [red, green, blue]: [number, number, number],
-): void {
-  const match = /^rgb\((\d+), (\d+), (\d+)\)$/.exec(actual ?? '')
-  expect(match).not.toBeNull()
-  if (match === null) return
-  const channels: Array<[number, number]> = [
-    [Number(match[1]), red],
-    [Number(match[2]), green],
-    [Number(match[3]), blue],
-  ]
-  for (const [actualChannel, expectedChannel] of channels) {
-    expect(Math.abs(actualChannel - expectedChannel)).toBeLessThanOrEqual(2)
-  }
-}
-
 const CASES = [
   {
     name: 'file:// chinese-diceware.html',
@@ -87,6 +69,17 @@ for (const item of CASES) {
     const metrics = await readResultMetrics(page)
     expect(metrics.entropyText).toBe(formatEntropy(expectedEntropyBits(DEFAULT_CONFIG)))
 
+    // 点击后指针仍停在按钮上，hover 会触发 0.15s 背景色过渡；先移开指针并等待回到静止态，避免采到过渡中间色。
+    await page.mouse.move(0, 0)
+    await expect
+      .poll(async () =>
+        page.evaluate(() => {
+          const generate = document.querySelector('button.btn-primary.btn-block')
+          return generate === null ? null : getComputedStyle(generate).backgroundColor
+        }),
+      )
+      .toBe('rgb(51, 103, 153)')
+
     // 授权样式生效：Tailwind 工具类来自被哈希的内联样式；CSP 阻止样式时这些计算值会回落。
     const styleProbe = await page.evaluate(() => {
       const main = document.querySelector('main.page')
@@ -108,10 +101,10 @@ for (const item of CASES) {
     expect(styleProbe).not.toBeNull()
     expect(styleProbe?.mainPaddingTop).toBe('32px')
     expect(styleProbe?.bodyBackgroundImage).toContain('linear-gradient')
-    expectRgbNear(styleProbe?.bodyColor, [15, 23, 42])
+    expect(styleProbe?.bodyColor).toBe('rgb(15, 23, 42)')
     expect(styleProbe?.buttonHeight).toBeGreaterThanOrEqual(44)
-    expectRgbNear(styleProbe?.buttonBackground, [51, 103, 153])
-    expectRgbNear(styleProbe?.buttonColor, [255, 255, 255])
+    expect(styleProbe?.buttonBackground).toBe('rgb(51, 103, 153)')
+    expect(styleProbe?.buttonColor).toBe('rgb(255, 255, 255)')
 
     expect(await readCspViolations(page)).toEqual([])
     await expectCleanNetwork(page, diagnostics, item.allowedDocuments)
