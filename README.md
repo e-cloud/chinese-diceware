@@ -2,7 +2,7 @@
 
 面向中文母语者的本地随机口令生成器。它把拼音/五笔 8k 词表、应用代码与样式内嵌到单个 HTML 文件中，在浏览器内用 Web Crypto 的密码学安全随机源抽取词语、数字和符号。实际密码是 ASCII 编码字符串，不是汉字；界面中的中文词卡只是记忆提示。
 
-当前状态：本地实现与验证已完成；界面已按 OnePass V1 PWA 的浅色视觉规范调整，并支持桌面双栏/Tab 与移动单列/Collapse 的响应式交互；已接入 GitHub Actions + GitHub Pages 原生部署工作流。仓库当前尚未配置 Git 远端、未推送、未实际部署；远端创建、推送与 Pages 仓库设置由维护者完成。详见“持续集成与 GitHub Pages 部署”一节。
+当前状态：本地实现与验证已完成；界面已按 OnePass V1 PWA 的浅色视觉规范调整，并支持桌面双栏/Tab 与移动单列/Collapse 的响应式交互；GitHub Actions + GitHub Pages 原生部署已接入并由远端实际发布，线上地址为 <https://e-cloud.github.io/chinese-diceware/>。提交 `cce6098` 的 Deploy 已成功发布产物，但部署后的只读核验步骤失败：`verify-deploy.mjs` 仍等待桌面端“生成结果”标题从 DOM 移除，而响应式桌面端清除后会保留空状态占位。脚本已修正并针对线上站点复核通过，待本次修复提交推送后由 Deploy 重新运行完整核验。详见“持续集成与 GitHub Pages 部署”一节。
 
 ## 功能
 
@@ -169,6 +169,7 @@ pnpm serve:dist
 - `pnpm test`：22 个测试文件、329 项通过（含新增的 artifact 绑定校验 5 项、工作流契约 4 项、`useResultAutoScroll` 6 项，以及更新后的 App/InfoSection 组件测试）。
 - `pnpm test:e2e`：本地完整运行 98 项通过（Chrome 49 项 + Edge 49 项）；新增响应式用例每个浏览器 7 项（六视口布局、生成后滚动/不滚动、桌面 Tab、移动 Collapse、reduced-motion、断点切换、说明区无网络依赖）；CI 中只运行 Chrome 项目。
 - `pnpm check:artifact`：89 个检查项、0 个失败、1 个 warning（最终 HTML 中通用 Vue 运行时字面量；源码扫描 0 命中）。
+- 线上部署核验（2026-12-16）：Deploy 已把 `cce6098` 的产物发布到 <https://e-cloud.github.io/chinese-diceware/>，实际响应与候选均为 `1,095,088` 字节、SHA-256 `b43a9ff9…`；首次部署后核验因“清除”步骤断言桌面标题卸载而失败，修正脚本后在本地对线上站点复核通过（HTTP 哈希一致、CSP 零违规、仅 1 个主文档请求、零页面错误、Service Worker 控制器为空且注册列表为空）。CI 上 A13 按钮背景过渡误报已由 `cce6098` 修复，本地门禁在 `cce6098` 上通过（329 项单测、98 项 E2E）。
 - 真实有界面 Chrome 中通过原始 CDP 完成标签页切换核验：切走后页面 `hidden`、密码与提示立即隐藏并恢复占位，切回后保持遮蔽且不自动揭示；另以真实等待方式完成 5 分钟到期核验（见实现报告）。响应式界面另在最终单文件上用 Chrome 实际渲染，并核对 1280×900 与 390×844 两种视口下的遮蔽结果截图（`.build/screenshots/`，不含秘密）。
 - 完整 `pnpm verify:release` 在最终 HEAD 上执行；发布门禁要求工作区干净，候选报告绑定当前提交且 `sourceClean=true`，随后在不重建候选的情况下运行 E2E 与 `check:artifact`。最终绑定信息、提交与产物 SHA-256 以本地被忽略的 `reports/release-candidate.json` 和最终汇报为准。
 
@@ -240,11 +241,11 @@ pnpm serve:dist
 
 ## 持续集成与 GitHub Pages 部署
 
-当前仓库没有配置 Git 远端、未推送、未实际部署；实际 Pages 地址在推送并部署后由 GitHub 生成，本文不填写占位地址。
+当前 `origin` 指向 <https://github.com/e-cloud/chinese-diceware>，`main` 已推送；仓库 **Settings → Pages → Build and deployment** 的 **Source** 为 **GitHub Actions**，线上地址为 <https://e-cloud.github.io/chinese-diceware/>。首次部署的页面与产物正确，Deploy 标红来自部署后核验脚本对桌面空状态的过时断言，修复说明见下文“验证步骤修正”。
 
-### 首次启用
+### 当前配置与重新启用
 
-1. 在 GitHub 创建仓库，并将本地 `main` 分支推送到 `origin`（由维护者自行执行）。
+1. 在 GitHub 创建仓库，并将本地 `main` 分支推送到 `origin`（本仓库已完成）。
 2. 打开仓库 **Settings → Pages → Build and deployment**，将 **Source** 设为 **GitHub Actions**；不要选择分支部署，也不创建 `gh-pages` 分支。
 3. 若远程默认分支不是 `main`，需同步调整工作流中的分支条件。
 4. 仓库无需额外 PAT secret；工作流使用 GitHub 内置令牌，所需权限已在各工作流内声明。
@@ -255,6 +256,13 @@ pnpm serve:dist
 - `.github/workflows/deploy.yml`：在 CI 完成后触发，且必须同时满足 CI 成功、事件为 `push`、分支为 `main`。它通过 `workflow_run` 下载同一次 CI 运行的 artifact，校验候选报告绑定、封装并上传 GitHub Pages artifact，再调用官方 `actions/deploy-pages` 发布；部署完成后运行 `scripts/verify-deploy.mjs` 核对线上 HTML 哈希、基本功能、CSP、网络请求与 Service Worker 只读状态。任何验证失败都会使工作流失败，不会把发行标记为成功。
 - CI 与 Deploy 职责分离，不创建 `gh-pages` 发布分支，也不需要部署阶段重建产物。`Build Once / Test Same Artifact / Deploy Same Artifact` 由 artifact 的上传、按 ID 下载与部署前绑定校验共同保证。
 - 离线交付保持不变：`dist/chinese-diceware.html` 与 `dist/index.html` 字节级一致，Pages 根路径提供同一 HTML；复制 `dist/chinese-diceware.html` 离线打开的使用方式不受部署影响。
+- 所有工作流 `uses` 均固定到 40 位提交：`actions/checkout` v7.0.1、`actions/setup-node` v7.2.0、`pnpm/action-setup` v6.1.1、`actions/upload-artifact` v7.0.2、`actions/download-artifact` v8.0.2、`actions/upload-pages-artifact` v5.0.0、`actions/deploy-pages` v5.0.1。项目 Node.js 版本由 `.nvmrc` 固定为 `26.15.0`，与 action 自身的 Node 24 运行时无关。
+
+### 验证步骤修正
+
+- 原先 `verify-deploy.mjs` 在点击“清除”后等待 `生成结果` 标题从 DOM 移除；桌面双栏为保持布局会保留空结果占位及其标题，因此脚本在发布成功后超时失败，页面本身没有问题。
+- 现在脚本等待密码/记忆提示相关节点清空，并确认桌面空状态“尚未生成密码短语”可见。
+- 修正后在本地对线上页面复核通过：HTTP `1,095,088` 字节、SHA-256 `b43a9ff9…` 与候选报告一致，浏览器基本功能正常、CSP 零违规、仅 1 个主文档请求、零页面错误，Service Worker 控制器为空且注册列表为空。
 
 ### 同源与安全说明
 

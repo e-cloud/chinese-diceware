@@ -2,14 +2,14 @@
 
 - 项目：`chinese-diceware`（中文 Diceware 单文件离线口令生成器）。
 - 文档快照：2026-12-16；包含 S1–S4 交付、OnePass V1 风格 UI 改造、响应式布局与分类说明区优化，以及 GitHub Actions + GitHub Pages 原生部署接入后的更新。
-- 结论：本地实现、构建、测试与真实浏览器核验已就位；UI 已按 OnePass V1 浅色产品家族规范调整，并支持桌面双栏/Tab 与移动单列/Collapse 的响应式交互；部署已改为 GitHub Actions + GitHub Pages 原生 artifact 工作流并移除 `gh-pages` 依赖。仓库没有配置 Git 远端、未推送、未实际部署；远端创建、推送与 Pages 仓库设置由维护者完成。最终本地发布门禁在包含本报告的最终 HEAD 上执行，绑定结果以本地 `reports/` 与最终汇报为准。
+- 结论：本地实现、构建、测试与真实浏览器核验已就位；UI 已按 OnePass V1 浅色产品家族规范调整，并支持桌面双栏/Tab 与移动单列/Collapse 的响应式交互；部署已改为 GitHub Actions + GitHub Pages 原生 artifact 工作流并移除 `gh-pages` 依赖。远端 `origin`（<https://github.com/e-cloud/chinese-diceware>）已创建并推送，GitHub Pages 的实际线上地址为 <https://e-cloud.github.io/chinese-diceware/>。提交 `cce6098` 的 CI 成功，Deploy 的发布步骤成功且线上 HTML 哈希与候选一致，但部署后的只读核验脚本因桌面空状态残留“生成结果”标题而超时失败；修复与 Actions 升级已就绪，待推送后重新运行 Deploy 复核。最终本地发布门禁在包含本报告的最终 HEAD 上执行，绑定结果以本地 `reports/` 与最终汇报为准。
 
 ## 一、交付快照与结论
 
-- 最新代码提交：`1160030`（响应式布局与分类说明区）。此前本地历史为 `084a910`（OnePass V1 视觉风格改造）、`ceddbd7`（授权 `file://` 剪贴板测试）、`d1c6338`（GitHub Actions 与部署改造）；其前序基线为 `5ca0b1a`。文档更新提交位于这些提交之后。
+- 最新代码提交：`cce6098`（稳定 A13 按钮颜色断言）。此前依次为 `1160030`（响应式布局与分类说明区）、`e92d9ce`（响应式文档）、`084a910`（OnePass V1 视觉风格改造）、`ceddbd7`（授权 `file://` 剪贴板测试）、`d1c6338`（GitHub Actions 与部署改造）；其前序基线为 `5ca0b1a`。本次部署核验脚本修复、Actions 版本升级与文档提交位于 `cce6098` 之后。
 - 本地验证基线：22 个测试文件 329 项单测、完整本地 E2E 98 项（Chrome 49 + Edge 49）、`check:artifact` 89 项（0 失败、1 warning），HTML 为 `1,095,088` 字节、SHA-256 `b43a9ff9573d0146d3aace4f14e509a5288a0a5eaa4ab46deeacd5a336a599bc`。最终门禁在包含本报告的 HEAD 上以干净工作区执行，候选报告应绑定该 HEAD 且 `sourceClean=true`。
 - CI 做检查、一次构建与同一 artifact 的 E2E；Deploy 在 `main` 分支 CI 成功后下载同一 artifact 并部署到 GitHub Pages，再执行线上核验。未新增 PWA、Service Worker、后端或额外运行时依赖；本次响应式改造未改动 `gh-pages` 移除后的部署机制。
-- 未创建 Git 远端、未推送、未部署；没有 `gh-pages` 分支，`package.json`、锁文件与脚本中均无 `gh-pages` 依赖或用法。
+- `origin` 为 `git@github.com:e-cloud/chinese-diceware.git`，`main` 已推送；Pages 已通过 Deploy 工作流实际发布，无 `gh-pages` 分支，`package.json`、锁文件与脚本中均无 `gh-pages` 依赖或用法。
 
 ## 二、版本与环境
 
@@ -20,7 +20,7 @@
 - 浏览器实测：Chrome `159.0.8154.58`、Edge `159.0.4402.55`，均为真实浏览器。
 - `package.json` 的 `engines` 要求 Node `^26.15.0`、pnpm `^11.24.0`；构建目标为 `es2022`，仅支持现代浏览器（决策 D-09）。
 - `gh-pages` 已从 `package.json` 与锁文件移除；部署由 `.github/workflows/deploy.yml` 调用官方 GitHub Pages artifact 上传与部署动作完成。
-- `.nvmrc` 固定 Node.js `26.15.0`；CI 使用 Ubuntu runner、`pnpm/action-setup` 固定版本 `11.24.0`、`actions/setup-node` 读取 `.nvmrc`。
+- `.nvmrc` 固定 Node.js `26.15.0`；CI 使用 Ubuntu runner、`pnpm/action-setup@v6.1.1` 固定 pnpm 版本 `11.24.0`、`actions/setup-node@v7.2.0` 读取 `.nvmrc`。所有 `uses` 均固定 40 位提交：`actions/checkout@v7.0.1`、`actions/setup-node@v7.2.0`、`pnpm/action-setup@v6.1.1`、`actions/upload-artifact@v7.0.2`、`actions/download-artifact@v8.0.2`、`actions/upload-pages-artifact@v5.0.0`、`actions/deploy-pages@v5.0.1`。这些 action 自身使用 Node 24 运行时，与本项目 Node.js `26.15.0` 是两回事；此前固定的 `actions/setup-node@v4.4.0` 与 CI 的 `actions/checkout@v4.4.0` 使用 Node 20 运行时，已升级。
 
 ## 三、交付物、哈希与大小
 
@@ -137,8 +137,8 @@ b43a9ff9573d0146d3aace4f14e509a5288a0a5eaa4ab46deeacd5a336a599bc  index.html
 
 - `tests/scripts/deploy-workflows.test.mjs`（4 项通过）：无 `gh-pages` 依赖/锁文件残留；CI 只构建一次、E2E 按 artifact-id 下载且不重建；Deploy 仅在 `main` 的 CI 成功后运行、下载同一 artifact 并使用 Pages 官方动作；全部 `uses` 固定 40 位提交且 Playwright 配置含 `CI` 条件。
 - `tests/scripts/verify-built-artifact.test.mjs`（5 项通过）：覆盖 artifact 报告与预期提交绑定、产物与报告哈希一致、脏工作区/错误提交/篡改产物拒绝等。
-- 两个工作流文件已通过 PyYAML 解析，所有 `uses` 均固定提交；CI 的 `check`/`build`/`e2e` 与 Deploy 的 `workflow_run` 触发条件经本地静态核对。由于仓库没有配置远端、未推送，**未在 GitHub 上实际触发运行**。
-- `scripts/verify-deploy.mjs` 在本地 `127.0.0.1:4173` 静态服务上完成成功冒烟；线上 HTTPS 地址尚未部署，因此没有生产环境实测结果。
+- 两个工作流文件已通过 PyYAML 解析，所有 `uses` 均固定提交；CI 的 `check`/`build`/`e2e` 与 Deploy 的 `workflow_run` 触发条件经本地静态核对。实际运行：CI run `49739219305`（提交 `cce6098`）成功；Deploy run `49739493586` 已触发并完成部署，`actions/deploy-pages` 步骤成功，线上站点已可访问且 HTML 为 `1,095,088` 字节、SHA-256 `b43a9ff9573d0146d3aace4f14e509a5288a0a5eaa4ab46deeacd5a336a599bc`，与候选报告一致；该运行最终失败于部署后的只读核验步骤。
+- 核验失败根因：`scripts/verify-deploy.mjs` 点击“清除”后仍等待 `生成结果` 标题从 DOM 移除，但桌面双栏在无结果时保留空状态占位及同名标题，导致超时；这是核验脚本的过时断言，不是发布失败或页面故障。修复为等待密码/记忆提示节点清空，并断言桌面空状态“尚未生成密码短语”可见；随后在本地针对线上 URL 执行同一脚本通过：HTTP 第 1 次尝试哈希一致，浏览器基本功能正常、CSP 零违规、仅 1 个主文档请求、零页面错误，Service Worker `controller=null`、`registrations=[]`（只读，不修改注册）。该修复待推送后由 Deploy 复验。
 
 ## 六、A01–A15 逐项状态
 
@@ -156,7 +156,7 @@ b43a9ff9573d0146d3aace4f14e509a5288a0a5eaa4ab46deeacd5a336a599bc  index.html
 - **A12 离线及隐私：PASS。** E2E 在断网 `file://` 下打开两个入口并生成拼音/五笔结果；请求仅主文档；本地/会话存储、Cookie、IndexedDB、Cache 为空或未创建；Service Worker 访问被拒绝（`SecurityError`）；`navigator.onLine=false`；预设与步进器清空结果且不写入存储。独立 HTTP 服务测试覆盖白名单、路径穿越与端口占用。证据为 `tests/e2e/a12-offline.spec.ts`、`serve-dist.spec.ts` 与产物检查。
 - **A13 安全构建：PASS。** `pnpm check:artifact` 89 项通过、0 失败、1 warning；13 条源码负面规则与 9 条最终 HTML 调试标识规则全部 0 命中；生产产物无测试 RNG 注入、调试入口、HMR 客户端、source map 或本机路径；CSP 正向在 `file://`/HTTP 均执行，未授权内联 script、`eval`、`new Function`、静态事件/style 属性、`javascript:` URL 与外部 fetch/脚本/图片/iframe 均被阻止；最终 HTML 中仅存在 Vue 运行时通用字面量提示（`info-html-sink: 7`、`info-style-mutation: 7`），不构成失败。静态外链解析局限与未点击验证见第八节。
 - **A14 可用性：PASS（限已测试环境）。** 本机真实 Chrome/Edge 在 320×568、390×844、768×1024、1024×768、1280×800、1440×900 六个视口下完成布局、触控目标尺寸、长密码/长提示换行与占位符固定尺寸检查；桌面双栏/空状态、移动单列/无空结果卡、说明区 Tab 与 `<details>` 折叠、生成后移动端滚动（含 reduced-motion 与断点动态切换）均通过；键盘 Tab 顺序、Enter/Space、焦点可见、Esc、无焦点陷阱、ARIA 状态同步及说明 Tab 的方向键/Home/End 切换通过。未验证项（真实触屏手势、Firefox/Safari、真实移动设备、屏幕阅读器、外部链接实际点击）只作为限制记录，不扩大为本项通过范围。
-- **A15 交付与可复现：PASS（以最终 HEAD 门禁为准）。** 当前证据：22 个测试文件 329 项单测、完整本地 E2E 98 项、`check:artifact` 89 项/0 失败/1 warning、产物哈希 `b43a9ff9…`；最终 `pnpm verify:release` 在包含本报告的 HEAD 干净工作树上执行，候选报告绑定该 HEAD 且 `sourceClean=true`；CI 每次在全新 Ubuntu runner 上构建唯一产物，E2E 与 Pages 部署复用同一 artifact；`verify-built-artifact` 与 `verify-deploy` 脚本及本地冒烟已就绪；实际 GitHub 运行/部署尚未发生（无远端）。
+- **A15 交付与可复现：PASS（以最终 HEAD 门禁为准）。** 当前证据：22 个测试文件 329 项单测、完整本地 E2E 98 项、`check:artifact` 89 项/0 失败/1 warning、产物哈希 `b43a9ff9…`；最终 `pnpm verify:release` 在包含本报告的 HEAD 干净工作树上执行，候选报告绑定该 HEAD 且 `sourceClean=true`；CI 每次在全新 Ubuntu runner 上构建唯一产物，E2E 与 Pages 部署复用同一 artifact；`verify-built-artifact` 与 `verify-deploy` 脚本及本地冒烟已就绪；CI 已实际成功（run `49739219305`），Deploy 已实际发布同一产物到 Pages（run `49739493586`），部署后核验脚本的桌面空状态断言已修复并在本地对线上站点复核通过，待推送复验。
 
 ## 七、负面断言、静态扫描范围、检索式与命中数
 
@@ -217,7 +217,7 @@ b43a9ff9573d0146d3aace4f14e509a5288a0a5eaa4ab46deeacd5a336a599bc  index.html
 ### 7.5 补充源码检索与未实现项核对
 
 - 在 `src/` 中检索 `serviceWorker|\bcaches\b|console\.`：0 命中，支持“不注册 Service Worker、不使用 Cache API、无秘密控制台日志”的源码层断言；浏览器级存储/Service Worker 结果由 A12 E2E 提供。
-- 在 `package.json`、`pnpm-lock.yaml`、`scripts/`、`tests/scripts/` 与 `.github/workflows/` 中检索 `gh-pages`：除明确断言其不存在的测试用例外，无依赖、命令或部署分支用法；旧部署方案仅存在于已标注为历史记录的 `Chinese_Diceware_JS_执行方案.md`。`git remote -v` 为空，`git branch -a` 只有 `main`，不存在发布分支。
+- 在 `package.json`、`pnpm-lock.yaml`、`scripts/`、`tests/scripts/` 与 `.github/workflows/` 中检索 `gh-pages`：除明确断言其不存在的测试用例外，无依赖、命令或部署分支用法；旧部署方案仅存在于已标注为历史记录的 `Chinese_Diceware_JS_执行方案.md`。`git remote -v` 显示 `origin` 指向 `github.com:e-cloud/chinese-diceware.git`，`git branch -a` 只有 `main`，不存在发布分支。
 - 在 `.github/workflows/` 检索官方 Pages 动作：`actions/upload-pages-artifact` 与 `actions/deploy-pages` 各 1 处，均固定 40 位提交；部署作业不执行 `pnpm build`，只下载 CI artifact、校验绑定后发布。`tests/scripts/deploy-workflows.test.mjs` 以契约测试固化“只构建一次、同 artifact 验收与部署、部署仅限 main 成功 CI”等约束。
 - 上述负面断言均有明确检索范围；未把“在某个文件中没搜到”扩展成对整个运行环境的绝对保证。
 
@@ -225,11 +225,11 @@ b43a9ff9573d0146d3aace4f14e509a5288a0a5eaa4ab46deeacd5a336a599bc  index.html
 
 - **BFCache 与真实可见性切换**：浏览器 E2E 未实际发生 BFCache，headless 下未触发真实 `visibilitychange` 到 `hidden`，仍为 `UNVERIFIED`，由控制器单元测试覆盖合成路径；另有真实有界面 Chrome 原始 CDP 标签切换手工验证通过（不纳入 CI）。
 - **剪贴板验证范围**：HTTP 与授权上下文的 `file://` 无头 Chrome/Edge 测试通过浏览器 Clipboard API 的 `readText()` 比对隐藏态复制内容，不是操作系统级读取；未授予权限的 `file://` 场景与有界面环境只验证状态与提示（有界面工具环境的系统剪贴板不可读）；未覆盖剪贴板历史或云同步。
-- **CI 与线上部署尚未实际运行**：仓库没有远端、未推送、未部署；工作流仅通过本地静态解析与契约测试，尚未在 GitHub 上实际触发；没有真实 GitHub Pages URL、线上 HTML 哈希或线上 Service Worker 状态。
+- **线上部署状态**：CI 与 Deploy 已实际运行；Deploy 的发布步骤成功，线上 HTML 哈希与候选一致，但首次 Deploy 最终在部署后只读核验步骤失败（脚本仍断言桌面端不保留空结果标题）。修复后的脚本已在本地对线上站点通过，GitHub 上的 Deploy 复验需在修复提交推送后进行；当前线上 Service Worker 状态为无控制器、无注册。
 - **浏览器/设备覆盖**：未在 Firefox、Safari、真实移动设备或屏幕阅读器上测试；未模拟真实触屏手势；未在真实 Android/iOS 上验证文件打开方式、移动端剪贴板权限或后台节流。
 - **响应式与说明区验证范围**：桌面双栏、移动单列、三类说明 Tab/原生 `<details>` 折叠、生成后滚动与 `prefers-reduced-motion` 只在 Windows 本机 Chrome/Edge 中通过 Playwright 验证，未在真实手机、平板、Firefox、Safari 或屏幕阅读器上验证；reduced-motion 由浏览器媒体查询模拟触发，未验证操作系统级设置切换。截图由无头 Chrome 生成，仅用于审阅视觉结果，不替代上述设备覆盖。
 - **外链点击**：E2E 未实际点击关于区外链；只由组件测试验证地址、`target`、`rel` 与提示文案。
-- **部署与同源**：实际部署后，同一主机其他项目与本项目共享 Origin，路径不是安全边界；部署后的脚本会只读记录 Service Worker 控制器与注册状态，不注销或修改注册。当前无真实线上 Origin 可检查。
+- **部署与同源**：实际部署后，同一主机其他项目与本项目共享 Origin，路径不是安全边界；部署后的脚本会只读记录 Service Worker 控制器与注册状态，不注销或修改注册。对线上站点的本地复核记录到 `controller=null`、`registrations=[]`，仅代表该次浏览器上下文中的状态。
 - **内存残留**：JavaScript 字符串、浏览器进程内存、交换文件、崩溃转储与屏幕截图不能保证被清除；清除仅移除应用引用。
 - **无独立安全审计**：项目未经过第三方安全审计；`THIRD_PARTY_NOTICES.md` 也明确其不是独立著作权/法律审计。不得宣称“绝对安全”“完全安全”或“不可破解”。
 - **静态扫描边界**：源码规则是文本匹配，注释被忽略、字符串会被扫描；最终 HTML 的通用运行时字面量出现 7 次 `innerHTML`/`outerHTML`/`insertAdjacentHTML` 与 7 次 `.style` 字样，被记录为 warning。外链静态解析为空不代表无外链（见 7.4）。
@@ -238,7 +238,7 @@ b43a9ff9573d0146d3aace4f14e509a5288a0a5eaa4ab46deeacd5a336a599bc  index.html
 
 ## 九、决策记录
 
-- **D-07 本地 Git**：按用户已确认的方向，S1 在本地 `git init -b main`，只做本地提交；不创建远端、不推送、不部署。当前 `git remote -v` 为空、唯一分支为 `main`，与该决策一致。
+- **D-07 本地 Git**：按用户已确认的方向，S1 在本地 `git init -b main`，只做本地提交；不代用户创建远端、推送或部署。后续由用户创建远端并推送，D-12 与本次修复记录实际部署/复验状态。
 - **D-08 MIT**：本项目自有代码采用 MIT；词表仍为 CC BY 4.0；不复制上游 GPL-3.0 程序代码，只在 `data/upstream/` 归档上游 LICENSE/README 用于来源审查；Vue 与 Tailwind 的 MIT 许可文本随 HTML 内嵌。证据为根目录 `LICENSE`、`THIRD_PARTY_NOTICES.md` 与产物许可检查。
 - **D-09 仅现代浏览器**：构建目标 `es2022`，不提供旧 Android/Tailwind 3.4 路径；本机只实测 Chrome/Edge，其他现代引擎未实测，按限制登记。
 - **D-10 校验策略拆分**：构建期执行完整字节、唯一性、前缀码等严格校验；运行时只做必要结构检查，失败即关闭。本地静态服务 `pnpm serve:dist`（`scripts/serve-dist.mjs`）固定绑定 `127.0.0.1:4173`，仅服务 `dist/` 四个白名单文件，端口被占用即失败，不提供改端口参数。
@@ -259,7 +259,7 @@ b43a9ff9573d0146d3aace4f14e509a5288a0a5eaa4ab46deeacd5a336a599bc  index.html
 - **提交规划合并/增补**：S2 的 C3/C4 合并为 `7f0716a`；S4 额外增加 CSP 哈希引号修复 `af70be0`、发布门禁 `1da5ae8` 与 Vitest 收集隔离修复 `22fcde9`；本次改造增加 `084a910`、`ceddbd7`、`d1c6338` 及文档提交。计划 C8 的 `THIRD_PARTY_NOTICES.md` 实际在 C5（`6db88b2`）已写入。
 - **`verify:release` 额外包装**：本地仍保留干净树、候选绑定、E2E 不重建与最终 `check:artifact` 的严格门禁及 8 项报告校验单测；GitHub Actions 不重复执行该本地包装，而由 CI 唯一构建 artifact、Deploy 下载同一 artifact 并校验绑定来落实 Build Once / Test Same Artifact / Deploy Same Artifact。
 - **静态外链扫描局限**：`check-artifact` 的 `external-links:about-only` 通过，但 `externalLinks` 为空，原因是客户端渲染锚点在脚本字符串中；实际链接验证依赖组件测试，浏览器未点击验证。
-- **未执行实际推送与部署**：没有创建远端、没有推送、没有线上 URL；GitHub Actions 工作流未在 GitHub 上实际触发；部署后的 `verify-deploy` 需在用户推送并启用 Pages 后运行。
+- **实际部署与核验修正**：用户已创建远端并推送，CI run `49739219305` 成功，Deploy run `49739493586` 发布成功（线上 HTML 哈希与候选一致）；该运行在部署后的 `verify-deploy` 步骤失败，原因是脚本在“清除”后等待桌面端结果标题卸载，而响应式桌面端保留空状态占位。已将脚本修正为检查秘密节点清空与空状态可见，并在本地对线上 URL 复核通过；同时把 Actions 升级到使用 Node 24 运行时的当前主版本（`setup-node@v7.2.0`、`checkout@v7.0.1`、`pnpm/action-setup@v6.1.1`）。GitHub 上的 Deploy 复验以修复提交推送后的运行结果为准。
 - **响应式需求追加**：用户后续提出的桌面双栏/移动单列、分类说明区、移动端生成后滚动与说明折叠不在原计划内，提交 `1160030` 实现；未修改密码算法、词表、默认参数、剪贴板/TTL、安全策略或 CI/部署配置，新增组件/组合式函数与测试随该提交加入。
 - **已知非阻塞限制**：BFCache 完整自动化验证、移动端全量真机、Firefox/Safari 兼容矩阵与 Vue 运行时通用字面量 warning 继续如实登记，不再作为发行阻塞条件。
 
@@ -272,7 +272,7 @@ b43a9ff9573d0146d3aace4f14e509a5288a0a5eaa4ab46deeacd5a336a599bc  index.html
 
 ## 十二、部署授权与当前状态
 
-- **状态：工作流已实现并通过本地验证，尚未推送/实际部署。** 仓库没有远端、没有 `gh-pages` 分支，没有线上 Pages URL；GitHub Actions 的 CI/Deploy 尚未在 GitHub 上实际触发。用户指示不代其推送，由用户自行创建远端并推送。
-- **启用方式**：创建仓库并推送 `main` 分支 → 仓库 Settings → Pages → Source 选择 **GitHub Actions** → CI 成功后在 `main` push 上触发 Deploy。无需额外 PAT secret，也不使用 `gh-pages` 分支；分支名不是 `main` 时需同步调整工作流。
-- **部署后核验**：Deploy 下载 CI 同一次运行的 artifact，校验候选报告与提交绑定，使用 `actions/upload-pages-artifact` 与 `actions/deploy-pages` 发布，然后运行 `scripts/verify-deploy.mjs` 核对线上 HTML 哈希、基本功能、CSP、网络请求与 Service Worker 只读状态；由于尚未实际部署，没有真实线上结果。
+- **状态：已创建远端、已推送并实际部署。** `origin` 为 `git@github.com:e-cloud/chinese-diceware.git`，Pages 通过 GitHub Actions 发布，线上地址为 <https://e-cloud.github.io/chinese-diceware/>；没有 `gh-pages` 分支。CI run `49739219305`（`cce6098`）成功；Deploy run `49739493586` 的发布步骤成功，线上 HTML `1,095,088` 字节、SHA-256 `b43a9ff9573d0146d3aace4f14e509a5288a0a5eaa4ab46deeacd5a336a599bc` 与候选一致。
+- **首次 Deploy 失败原因与修复**：失败发生在部署后的 `verify-deploy.mjs` 步骤，不是 Pages 发布；脚本仍等待桌面端“生成结果”标题 `detached`，而桌面双栏清除后保留空状态占位及标题，导致超时。脚本已改为等待密码/记忆提示节点清空，并断言桌面空状态“尚未生成密码短语”可见；在本地对线上 URL 复核通过（HTTP 哈希、基本功能、CSP、仅 1 个主文档请求、零页面错误、Service Worker 只读状态）。修复提交推送后需由 GitHub Deploy 重新运行并确认结果。
+- **Actions 运行时升级**：`actions/setup-node` 从 v4.4.0 升到 v7.2.0（Node 24 运行时），CI 的 `actions/checkout` 从 v4.4.0 升到 v7.0.1，`pnpm/action-setup` 从 v4.4.0 升到 v6.1.1；项目仍按 `.nvmrc` 使用 Node.js `26.15.0`。这消除了 GitHub 对 `setup-node@v4.4.0` 仍以 Node 20 为运行时目标的弃用警告。
 - **同源边界**：GitHub Pages 上同一主机下的项目共享 Origin，路径隔离不能替代 Origin 隔离；部署后校验只读记录 `navigator.serviceWorker` 控制器与注册，不修改注册。高安全用途优先使用经过哈希核验的离线单文件。
